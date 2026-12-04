@@ -1,0 +1,25 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+    Layout = "~/Views/Shared/_LayoutSIM.cshtml";
+    ViewData["Title"] = "Dashboard";
+    ViewData["Page"] = "Home";
+    ViewData["Breadcrumb"] = "Dashboard";
+
+    // Ép kiểu dữ liệu an toàn từ ViewData
+    var age = (int)(ViewData["age"] ?? 0);
+    var name = ViewData["name"] as string;
+}
+
+<div class="row">
+    <div class="col">
+        <h4>
+            Dashboard page!!!
+        </h4>
+        <p>Welcome @name _ @age</p>
+        <p>Product ID: @Model.Id</p>
+        <p>Product Name: @Model.Name</p>
+        <p>Product Price: @Model.Price</p>
+    </div>
+</div>
