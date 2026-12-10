@@ -1,17 +1,51 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+@model StudentList
 @{
-    Layout = "~/Views/Shared/_LayoutSIM.cshtml";
-    ViewData["Title"] = "Student";
-    ViewData["Page"] = "Student";
-    ViewData["Breadcrumb"] = "List";
+    Layout = "_LayoutSIM";
+    ViewData["Title"] = "Student Management";
+    ViewData["Subtitle"] = "Register students and manage leave, withdrawal, and removal";
 }
-
-<div class="row">
-    <div class="col">
-        <h4>
-            Student page!!!
-        </h4>
-    </div>
+<div class="card toolbar mb-4">
+    <form asp-action="Index" method="get" class="student-search">
+        <input class="form-control" name="search" value="@Model.Search" placeholder="Search by student ID, name, or email…" aria-label="Search by student ID, name, or email" />
+        <select class="form-select" name="program" aria-label="Program">
+            <option value="">All programs</option>
+            @foreach (var p in Model.Programs)
+            {
+                <option value="@p" selected="@(string.Equals(p, Model.Program, StringComparison.OrdinalIgnoreCase))">@PortalText.Program(p)</option>
+            }
+        </select>
+        <button type="submit" class="btn btn-soft">Search</button>
+    </form>
+    <div class="d-flex flex-wrap gap-2"><a class="btn btn-outline-secondary" asp-action="ExportCsv">Export CSV</a>
+        <a class="btn btn-primary" asp-action="Create"><span class="portal-icon icon-user"></span>Register New Student</a></div>
+</div>
+<div class="card flush-table">
+    @if (Model.Students.Total == 0) { <p class="panel muted">No matching students found.</p> }
+    else
+    {
+        <div class="table-responsive"><table class="table reference-table">
+            <thead><tr><th>Student ID</th><th>Full name</th><th>Email &amp; phone</th><th>Program</th><th>Status</th><th class="align-right">Actions</th></tr></thead>
+            <tbody>
+            @foreach (var student in Model.Students.Rows)
+            {
+                var status = student.Lifecycle == StudentLifecycle.Active ? student.AcademicStatus : student.Lifecycle;
+                <tr>
+                    <td><a class="code-link" asp-action="Details" asp-route-id="@student.Code">@student.Code</a></td>
+                    <td><a class="subtle-link" asp-action="Details" asp-route-id="@student.Code"><strong>@student.FullName</strong></a></td>
+                    <td>@student.Email<small class="detail-line">@student.Phone @student.Address</small></td><td>@PortalText.Program(student.Program)</td>
+                    <td><span class="pill" data-state="@status">@PortalText.Status(status)</span></td>
+                    <td><div class="row-actions">
+                        @if (student.Lifecycle != StudentLifecycle.Active) {
+                            <form asp-controller="StudentStatus" asp-action="Restore" asp-route-id="@student.Code" method="post"><button class="btn btn-teal btn-sm">Reactivate</button></form>
+                        }
+                        <form asp-controller="StudentStatus" asp-action="Leave" asp-route-id="@student.Code" method="post"><button class="btn btn-amber btn-sm">1. On Leave</button></form>
+                        <form asp-controller="StudentStatus" asp-action="Withdraw" asp-route-id="@student.Code" method="post"><button class="btn btn-soft btn-sm">2. Withdraw</button></form>
+                        <a class="btn btn-outline-danger btn-sm" asp-controller="StudentStatus" asp-action="Delete" asp-route-id="@student.Code">3. Remove</a>
+                    </div></td>
+                </tr>
+            }
+            </tbody>
+        </table></div>
+        <div class="card-body"><partial name="Partials/_Pager" model="@(new Pager(Model.Students.Number, Model.Students.TotalPages, Model.Students.Total))" /></div>
+    }
 </div>

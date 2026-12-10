@@ -1,13 +1,13 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
-namespace SIM.Models
+namespace SIM.Models;
+
+public class LoginViewModel
 {
-    public class LoginViewModel
-    {
-        [Required(ErrorMessage = "Vui lòng nhập tên đăng nhập")]
-        public string Username { get; set; }
+    [Required(ErrorMessage = "Enter your username or email.")]
+    public string Username { get; set; } = "";
 
-        [Required(ErrorMessage = "Vui lòng nhập mật khẩu")]
-        public string Password { get; set; }
-    }
+    [Required(ErrorMessage = "Enter a password.")]
+    public string Password { get; set; } = "";
+    public string? ReturnUrl { get; set; }
 }

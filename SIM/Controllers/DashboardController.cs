@@ -1,17 +1,13 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using SIM.Models;
+using SIM.Services;
 
-namespace SIM.Controllers
+namespace SIM.Controllers;
+
+[Authorize]
+public sealed class DashboardController(PortalQueries portal) : Controller
 {
-    public class DashboardController : Controller
-    {
-        public IActionResult Index()
-        {
-            ViewData["age"] = 20;
-            ViewData["name"] = " Bình";
-            var product = new ProductViewModel { Id = 1, Name = "Iphoen", Price= 111 };
-
-            return View(product);
-        }
-    }
+    public IActionResult Index() => User.IsInRole(UserRoles.Admin)
+        ? View(portal.Overview()) : RedirectToAction("Schedule", "Learning");
 }

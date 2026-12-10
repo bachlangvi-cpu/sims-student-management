@@ -1,0 +1,21 @@
+@model IReadOnlyList<ClassCard>
+@inject PortalQueries Portal
+@{
+    Layout = "_LayoutSIM";
+    ViewData["Title"] = "My Classes";
+    ViewData["Subtitle"] = "Classes assigned to you";
+}
+@if (Model.Count == 0) { <div class="card panel"><p class="muted">You have not been assigned to any classes.</p></div> }
+<div class="classes-grid teacher-grid">
+    @foreach (var card in Model)
+    {
+        <article class="card class-card">
+            <div class="card-meta"><span class="pill teal">@card.Section.Code</span><span>@(card.Credits > 0 ? $"{card.Credits} credits" : "No credits set")</span></div>
+            <h2>@card.Section.CourseName</h2>
+            <p><span>Teaching schedule:</span> <strong>@Portal.ScheduleLabel(card)</strong></p>
+            <p><span>Rooms:</span> @string.Join(", ", card.Meetings.Select(m => m.Room).Distinct())</p>
+            <p><span>Current enrollment:</span> <strong>@card.Section.RosterSize@(card.Capacity.HasValue ? " / " + card.Capacity : "") students</strong></p>
+            <a class="btn btn-teal class-action" asp-controller="Teacher" asp-action="Grades" asp-route-id="@card.Section.Id">Manage Grades for This Class</a>
+        </article>
+    }
+</div>

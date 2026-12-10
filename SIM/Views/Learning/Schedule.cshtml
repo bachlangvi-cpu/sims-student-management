@@ -1,0 +1,81 @@
+@model WeekSchedule
+@using System.Security.Claims
+@inject PortalQueries Portal
+@{
+    Layout = "_LayoutSIM";
+    var teacher = User.IsInRole(UserRoles.Teacher);
+    var monday = Model.Monday;
+    var sunday = monday.AddDays(6);
+    var role = User.FindFirstValue(ClaimTypes.Role) ?? "";
+    var identity = int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? Portal.Identity(id, role).Name : User.Identity?.Name ?? "";
+    var studentCode = ViewData["StudentCode"] as string;
+    var items = Model.Items.ToLookup(item => (item.Date, item.Slot));
+    var slots = Math.Max(4, Model.Items.Count == 0 ? 0 : Model.Items.Max(x => x.Slot));
+    string[] hours = ["07:15 - 09:15", "09:25 - 11:25", "12:00 - 14:00", "14:10 - 16:10"];
+    ViewData["Title"] = teacher ? "Teaching Timetable" : "Weekly Timetable";
+    ViewData["Subtitle"] = teacher ? "Weekly teaching schedule, time slots, and assigned rooms" : "Weekly class schedule, rooms, and attendance";
+}
+<section class="card panel schedule-card @(teacher ? "schedule-teacher" : "schedule-student")">
+    <header class="schedule-top">
+        <div>
+            <h2>@(teacher ? $"Teaching timetable for {identity}" : $"Timetable for {identity}{(studentCode is null ? "" : $" ({studentCode})")}")</h2>
+            <p>@(teacher ? "This timetable shows the sessions assigned to you for the selected week." :
+                "Approved classes appear here automatically.")</p>
+        </div>
+        <div class="week-controls">
+            <nav class="week-selector" aria-label="Navigate between weeks">
+                @if (monday.AddDays(-7).Year >= 1902)
+                {
+                    <a class="btn btn-outline-secondary btn-sm" asp-action="Schedule" asp-route-week="@monday.AddDays(-7).ToString("yyyy-MM-dd")">‹ Previous Week</a>
+                }
+                <a class="btn btn-soft btn-sm" asp-action="Schedule" asp-route-week="">This Week</a>
+                @if (monday.AddDays(7).Year <= 9998)
+                {
+                    <a class="btn btn-outline-secondary btn-sm" asp-action="Schedule" asp-route-week="@monday.AddDays(7).ToString("yyyy-MM-dd")">Next Week ›</a>
+                }
+            </nav>
+            <form method="get" asp-action="Schedule" class="week-selector">
+                <label class="form-label" for="week">Select a date</label>
+                <input type="date" id="week" name="week" class="form-control" value="@Model.FocusDate.ToString("yyyy-MM-dd")"
+                       min="1902-01-01" max="9998-12-31" required />
+                <button class="btn btn-soft btn-sm" type="submit">Go</button>
+            </form>
+        </div>
+    </header>
+    <p class="week-range"><strong>@monday.ToString("dd/MM/yyyy") – @sunday.ToString("dd/MM/yyyy")</strong></p>
+    <div class="table-responsive"><table class="table week-grid">
+        <thead><tr><th scope="col">@(teacher ? "Time slot / Day" : "Time slot / Date")</th>
+            @for (var day = 0; day < 7; day++)
+            {
+                var date = monday.AddDays(day);
+                <th scope="col" class="@(date == Model.FocusDate ? "focus-day" : null)">@PortalText.Weekday(date.DayOfWeek)<small>@date.ToString("dd/MM")</small></th>
+            }
+        </tr></thead>
+        <tbody>
+        @for (var slot = 1; slot <= slots; slot++)
+        {
+            <tr><th scope="row">Slot @slot @if (slot <= hours.Length) { <small>(@hours[slot - 1])</small> }</th>
+            @for (var day = 0; day < 7; day++)
+            {
+                var cell = items[(monday.AddDays(day), slot)];
+                <td class="@(cell.Any() ? "occupied" : "")">
+                    @if (!cell.Any()) { <span class="empty-slot">–</span> }
+                    @foreach (var item in cell)
+                    {
+                        <div class="week-item">
+                            @if (teacher) { <a asp-controller="Teacher" asp-action="Grades" asp-route-id="@item.SectionId"><strong>@item.SectionCode</strong></a> }
+                            else { <strong>@item.SectionCode</strong> }
+                            <span>@item.CourseName</span><small>Room: <b>@item.Room</b></small>
+                            @if (teacher) { <span class="pill teal">Enrollment: @item.RosterSize students</span> }
+                            else if (!string.IsNullOrEmpty(item.Status))
+                            { <span class="pill" data-state="@item.Status">@PortalText.Status(item.Status)</span> }
+                        </div>
+                    }
+                </td>
+            }
+            </tr>
+        }
+        </tbody>
+    </table></div>
+    <span class="sr-only">Timetable from @monday.ToString("dd/MM/yyyy") to @sunday.ToString("dd/MM/yyyy")</span>
+</section>

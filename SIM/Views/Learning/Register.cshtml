@@ -1,0 +1,72 @@
+@model RegistrationPage
+@inject PortalQueries Portal
+@{
+    Layout = "_LayoutSIM";
+    ViewData["Title"] = "Enrollment & Retakes";
+    ViewData["Subtitle"] = "Request a new class or retake a course, subject to administrator approval";
+}
+@if (Model.FailedCourses.Count > 0)
+{
+    <aside class="alert alert-danger"><strong>Courses to retake:</strong> @string.Join(", ", Model.FailedCourses). Select a class below to submit a request.</aside>
+}
+<section class="card panel mb-4" id="available">
+    <h2>Classes Open for Enrollment</h2>
+    <p class="muted">An administrator will review your request after you submit it.</p>
+    @if (!Model.HasProfile) { <p class="muted">This account is not linked to a student profile.</p> }
+    else if (Model.Classes.Count == 0) { <p class="muted">There are no classes accepting enrollment.</p> }
+    else
+    {
+        <div class="table-responsive"><table class="table reference-table">
+            <thead><tr><th>Class code</th><th>Course name</th><th>Instructor</th><th>Schedule</th><th>Enrollment</th><th>Enroll</th></tr></thead>
+            <tbody>
+            @foreach (var row in Model.Classes)
+            {
+                var card = row.Class;
+                <tr><td><strong class="code-link">@card.Section.Code</strong>@if (row.IsRetake) { <small class="detail-line danger-text">Retake class</small> }</td>
+                    <td><strong>@card.Section.CourseName</strong></td><td>@card.Teachers</td><td>@Portal.ScheduleLabel(card)</td>
+                    <td>@card.Section.RosterSize@(card.Capacity.HasValue ? "/" + card.Capacity : "")</td>
+                    <td>
+                        @if (row.Status is string status) { <span class="pill" data-state="@status">@(status == "Enrolled" ? "Enrolled in this class" : PortalText.Status(status))</span> }
+                        else if (row.Unavailable is string unavailable) { <small class="muted">@unavailable</small> }
+                        else
+                        {
+                            <details class="request-reject">
+                                <summary class="btn btn-primary btn-sm">@(row.IsRetake ? "Request Retake" : "Request Enrollment")</summary>
+                                <form asp-action="Register" method="post">
+                                    <input type="hidden" name="sectionId" value="@card.Section.Id" />
+                                    <input type="hidden" name="retake" value="@(row.IsRetake ? "true" : "false")" />
+                                    <label class="form-label" for="reason-@card.Section.Id">Reason for enrolling</label>
+                                    <input class="form-control" id="reason-@card.Section.Id" name="reason" maxlength="400" />
+                                    <button class="btn btn-primary btn-sm" type="submit">Submit Request</button>
+                                </form>
+                            </details>
+                        }
+                    </td></tr>
+            }
+            </tbody>
+        </table></div>
+    }
+</section>
+<section class="card panel" id="requests">
+    <h2>Your Enrollment Requests</h2>
+    @if (Model.Requests.Count == 0) { <p class="muted">You have not submitted any enrollment requests.</p> }
+    else
+    {
+        <div class="table-responsive"><table class="table reference-table"><thead><tr><th>Class</th><th>Status</th><th>Notification</th></tr></thead><tbody>
+        @foreach (var request in Model.Requests)
+        {
+            <tr><td>@request.SectionCode · @request.CourseName</td><td><span class="pill" data-state="@request.Status">@PortalText.Status(request.Status)</span></td><td>
+                @if (request.Status == RequestStatus.Approved && request.IsArchived) { <span>This class has been archived.</span> }
+                else if (request.Status == RequestStatus.Approved)
+                {
+                    <span>You are enrolled in the class.</span>
+                    @if (request.StudyFrom is DateOnly start) { <span> You can start the retake on @start.ToString("dd/MM/yyyy").</span> }
+                    <a asp-action="Schedule" asp-route-week="@request.StudyFrom?.ToString("yyyy-MM-dd")">View Timetable</a>
+                }
+                else if (request.Status == RequestStatus.Rejected) { <span>You cannot enroll in this class. @PortalText.RequestReason(request.Reason)</span> }
+                else { <span>Waiting for administrator approval.</span> }
+            </td></tr>
+        }
+        </tbody></table></div>
+    }
+</section>

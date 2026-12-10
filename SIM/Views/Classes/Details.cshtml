@@ -1,0 +1,127 @@
+@model SectionDetails
+@using System.Globalization
+@{
+    Layout = "_LayoutSIM";
+    ViewData["Title"] = Model.Section.Code;
+    var admin = User.IsInRole(UserRoles.Admin);
+    var classroom = Model.Section;
+    var canManage = admin && classroom.ArchivedAt is null;
+    string[] days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+}
+<div class="page-heading">
+    <div><h1>@classroom.Code <span class="pill">@(classroom.ArchivedAt.HasValue ? "Archived" : classroom.IsOpen ? "Open" : "Closed")</span></h1>
+        <p class="muted">@classroom.CourseName · @PortalText.Program(Model.Program) · @classroom.StartsOn.ToString("dd/MM/yyyy") – @classroom.EndsOn.ToString("dd/MM/yyyy")</p></div>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-outline-secondary" asp-action="Index">Classes</a>
+        @if (canManage)
+        {
+            <a class="btn btn-primary" asp-action="Edit" asp-route-id="@classroom.Id">Edit Class</a>
+            <a class="btn btn-outline-danger" asp-action="Delete" asp-route-id="@classroom.Id">Delete Class</a>
+        }
+        @if (!admin)
+        {
+            <a class="btn btn-outline-secondary" asp-controller="Teacher" asp-action="Grades" asp-route-id="@classroom.Id" asp-route-history="true">Grade History</a>
+        }
+    </div>
+</div>
+<div class="card mb-4">
+    <div class="card-header"><h2 class="mb-0">Instructors and Schedule</h2></div>
+    <div class="card-body">
+        <p><strong>Instructor</strong> @(Model.TeacherNames.Count == 0 ? "Unassigned" : string.Join(", ", Model.TeacherNames))</p>
+        @if (Model.Meetings.Count == 0) { <p class="muted">No weekly sessions are scheduled.</p> }
+        else
+        {
+            <div class="table-responsive mb-3"><table class="table">
+                <thead><tr><th scope="col">Day</th><th scope="col">Slot</th><th scope="col">Room</th>@if (canManage) { <th scope="col">Actions</th> }</tr></thead>
+                <tbody>
+                @foreach (var item in Model.Meetings)
+                {
+                    <tr><td>@days[item.Day - 1]</td><td>@item.Slot</td><td>@item.Room</td>
+                    @if (canManage)
+                    {
+                        <td><form asp-action="RemoveMeeting" asp-route-id="@classroom.Id" method="post">
+                            <input type="hidden" name="day" value="@item.Day" />
+                            <input type="hidden" name="slot" value="@item.Slot" />
+                            <button class="btn btn-outline-danger btn-sm" type="submit">Remove Session</button>
+                        </form></td>
+                    }
+                    </tr>
+                }
+                </tbody>
+            </table></div>
+        }
+        @if (canManage)
+        {
+            <form asp-action="AddMeeting" asp-route-id="@classroom.Id" method="post" class="row align-items-end">
+                <div class="col-md-4"><label class="form-label" for="Day">Day</label><select class="form-select" id="Day" name="Day" required>
+                    @for (var i = 0; i < days.Length; i++) { <option value="@(i + 1)">@days[i]</option> }
+                </select></div>
+                <div class="col-md-4"><label class="form-label" for="Slot">Time slot</label><select class="form-select" id="Slot" name="Slot" required>
+                    @for (var i = 1; i <= 8; i++) { <option value="@i">Slot @i</option> }
+                </select></div>
+                <div class="col-md-4"><label class="form-label" for="Room">Room</label><input class="form-control" id="Room" name="Room" required maxlength="40" /></div>
+                <div><button class="btn btn-outline-primary" type="submit">Add Weekly Session</button></div>
+            </form>
+        }
+    </div>
+</div>
+<div class="card">
+    <div class="card-header"><h2 class="mb-0">@(admin ? "Class Roster" : "Gradebook")</h2></div>
+    <div class="card-body">
+        @if (canManage && Model.Candidates.Count > 0)
+        {
+            <form asp-action="Enroll" asp-route-id="@classroom.Id" method="post" class="row align-items-end mb-3">
+                <div class="col-md-8"><label class="form-label" for="studentCode">Select a student</label>
+                    <select class="form-select" id="studentCode" name="studentCode" required>
+                        <option value="">Select a student</option>
+                        @foreach (var candidate in Model.Candidates) { <option value="@candidate.Code">@candidate.Code · @candidate.FullName</option> }
+                    </select>
+                </div>
+                <div class="col-md-4"><button class="btn btn-primary" type="submit">Assign Student</button></div>
+            </form>
+        }
+        else if (canManage)
+        {
+            <p class="muted">There are no students available to assign to this class.</p>
+        }
+        @if (!admin)
+        {
+            <p class="muted">Grades are out of 10. The overall grade is 40% midterm and 60% final exam. Enter both grades before publishing.</p>
+        }
+        @if (Model.Roster.Count == 0)
+        {
+            <p class="muted">@(admin ? "There are no students in this class." : "There are no students in this class awaiting grades.")</p>
+        }
+        else
+        {
+            <div class="table-responsive"><table class="table">
+                <thead><tr><th scope="col">Student</th><th scope="col">Status</th><th scope="col">Overall grade</th>
+                    @if (!admin) { <th scope="col">Enter and publish grades</th> }
+                </tr></thead>
+                <tbody>
+                @foreach (var row in Model.Roster)
+                {
+                    <tr>
+                        <td><strong>@row.FullName</strong><br/><small class="muted">@row.StudentCode</small></td>
+                        <td><span class="pill" data-state="@row.Status">@PortalText.Status(row.Status)</span></td>
+                        <td>@(row.Overall?.ToString("0.00") ?? "—")</td>
+                        @if (!admin)
+                        {
+                            <td><form asp-action="SaveGrade" asp-route-id="@classroom.Id" method="post" class="grade-form">
+                                <input type="hidden" name="StudentCode" value="@row.StudentCode" />
+                                <label>Midterm grade<input class="form-control" type="number" name="Midterm" min="0" max="10" step="0.01" value="@row.Midterm?.ToString(CultureInfo.InvariantCulture)" /></label>
+                                <label>Final exam grade<input class="form-control" type="number" name="FinalExam" min="0" max="10" step="0.01" value="@row.FinalExam?.ToString(CultureInfo.InvariantCulture)" /></label>
+                                <button class="btn btn-outline-secondary btn-sm" type="submit" name="Publish" value="false">Save Grades</button>
+                                @if (row.Status == "In progress")
+                                {
+                                    <button class="btn btn-primary btn-sm" type="submit" name="Publish" value="true">Publish</button>
+                                }
+                            </form></td>
+                        }
+                    </tr>
+                }
+                </tbody>
+            </table></div>
+        }
+    </div>
+</div>

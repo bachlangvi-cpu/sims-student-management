@@ -1,0 +1,43 @@
+@model IReadOnlyList<RequestRow>
+@if (Model.Count == 0) { <p class="muted">There are no requests in this list.</p> }
+else
+{
+    <div class="table-responsive"><table class="table reference-table">
+        <thead><tr><th>Student</th><th>Requested class</th><th>Reason for enrolling</th><th>Submitted</th><th>Administrator decision</th></tr></thead>
+        <tbody>
+        @foreach (var item in Model)
+        {
+            <tr><td><strong>@item.StudentName</strong><small class="detail-line">@item.StudentCode</small></td>
+                <td><strong class="code-link">@item.SectionCode</strong><small class="detail-line">@item.CourseName</small></td>
+                <td>@(item.RegistrationReason ?? (item.IsRetake ? "Request Retake" : "Course enrollment"))</td>
+                <td>@item.SubmittedAt.ToOffset(TimeSpan.FromHours(7)).ToString("dd/MM/yyyy HH:mm")</td>
+                <td>
+                @if (item.Status == RequestStatus.Pending)
+                {
+                    <div class="d-flex flex-wrap gap-2">
+                        <form asp-controller="ClassRequests" asp-action="Decide" asp-route-id="@item.Id" method="post">
+                            <input type="hidden" name="directory" value="@(ViewData["Directory"] is true ? "true" : "false")"/>
+                            <button class="btn btn-teal btn-sm" name="decision" value="approve" type="submit">✓ Approve</button>
+                        </form>
+                        <details class="request-reject">
+                            <summary class="btn btn-outline-danger btn-sm">✕ Reject</summary>
+                            <form asp-controller="ClassRequests" asp-action="Decide" asp-route-id="@item.Id" method="post">
+                                <input type="hidden" name="directory" value="@(ViewData["Directory"] is true ? "true" : "false")"/>
+                                <label for="reason-@item.Id" class="form-label">Reason for rejection</label>
+                                <input class="form-control" name="reason" id="reason-@item.Id" maxlength="400" required />
+                                <button class="btn btn-danger btn-sm" name="decision" value="reject" type="submit">Confirm</button>
+                            </form>
+                        </details>
+                    </div>
+                }
+                else
+                {
+                    <span class="pill" data-state="@item.Status">@PortalText.Status(item.Status)</span>
+                    <small class="detail-line">@PortalText.RequestReason(item.Reason)</small>
+                }
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table></div>
+}

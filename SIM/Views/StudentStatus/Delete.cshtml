@@ -1,0 +1,16 @@
+@model StudentProfile
+@{
+    Layout = "_LayoutSIM";
+    ViewData["Title"] = "Remove Student";
+}
+<div class="page-heading"><div><h1>Remove Student</h1></div></div>
+<div class="card card-body">
+    <p>Remove <strong>@Model.FullName (@Model.Code)</strong> from the directory and lock the linked account? Academic history will be retained.</p>
+    <form asp-action="Delete" asp-route-id="@Model.Code" method="post">
+        <label class="choice mb-3"><input type="checkbox" name="confirmed" value="true" required /> I confirm removal of this student.</label>
+        <div class="d-flex gap-2">
+            <button class="btn btn-danger" type="submit">Remove Student</button>
+            <a class="btn btn-outline-secondary" asp-controller="Student" asp-action="Details" asp-route-id="@Model.Code">Cancel</a>
+        </div>
+    </form>
+</div>

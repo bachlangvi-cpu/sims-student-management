@@ -1,82 +1,109 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+@using System.Security.Claims
+@inject PortalQueries Portal
 @{
+    var controller = ViewContext.RouteData.Values["controller"] as string;
+    var action = ViewContext.RouteData.Values["action"] as string;
+    var role = User.FindFirstValue(ClaimTypes.Role) ?? "";
+    var admin = User.IsInRole(UserRoles.Admin);
+    var teacher = User.IsInRole(UserRoles.Teacher);
+    var identity = int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id)
+        ? Portal.Identity(id, role) : new PortalIdentity("", "", "S", []);
+    var count = identity.Notices.Count;
+    var pending = admin ? Portal.PendingCount() : 0;
+    string? Current(bool match) => match ? "page" : null;
 }
-<!DOCTYPE html>
-
-
+<!doctype html>
 <html lang="en">
-  <head>
-    @* <base href="./"> *@
-    <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
-    <meta name="description" content="Student managenment information system">
-    <meta name="author" content="SE08201 - Btec">
-    <meta name="keyword" content="Student, Coures , Teacher">
-    <title> @ViewData["title"] - SIM </title>
-    <link rel="apple-touch-icon" sizes="57x57" href="~/sims/assets/favicon/apple-icon-57x57.png">
-    <link rel="apple-touch-icon" sizes="60x60" href="~/sims/assets/favicon/apple-icon-60x60.png">
-    <link rel="apple-touch-icon" sizes="72x72" href="~/sims/assets/favicon/apple-icon-72x72.png">
-    <link rel="apple-touch-icon" sizes="76x76" href="~/sims/assets/favicon/apple-icon-76x76.png">
-    <link rel="apple-touch-icon" sizes="114x114" href="~/sims/assets/favicon/apple-icon-114x114.png">
-    <link rel="apple-touch-icon" sizes="120x120" href="~/sims/assets/favicon/apple-icon-120x120.png">
-    <link rel="apple-touch-icon" sizes="144x144" href="~/sims/assets/favicon/apple-icon-144x144.png">
-    <link rel="apple-touch-icon" sizes="152x152" href="~/sims/assets/favicon/apple-icon-152x152.png">
-    <link rel="apple-touch-icon" sizes="180x180" href="~/sims/assets/favicon/apple-icon-180x180.png">
-    <link rel="icon" type="image/png" sizes="192x192" href="~/sims/assets/favicon/android-icon-192x192.png">
-    <link rel="icon" type="image/png" sizes="32x32" href="~/sims/assets/favicon/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="96x96" href="~/sims/assets/favicon/favicon-96x96.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="~/sims/assets/favicon/favicon-16x16.png">
-    <link rel="manifest" href="~/sims/assets/favicon/manifest.json">
-    <meta name="msapplication-TileColor" content="#ffffff">
-    <meta name="msapplication-TileImage" content="~/sims/assets/favicon/ms-icon-144x144.png">
-    <meta name="theme-color" content="#ffffff">
-    <!-- Vendors styles-->
-    <link rel="stylesheet" href="~/sims/vendors/simplebar/css/simplebar.css">
-    <link rel="stylesheet" href="~/sims/css/vendors/simplebar.css">
-    <!-- Main styles for this application-->
-    <link href="~/sims/css/style.css" rel="stylesheet">
-    <!-- We use those styles to show code examples, you should remove them in your application.-->
-    
-    <script src="~/sims/js/config.js"></script>
-    <script src="~/sims/js/color-modes.js"></script>
-    <link href="vendors/coreui/chartjs/css/coreui-chartjs.css" rel="stylesheet">
-
-    @await RenderSectionAsync("stylesheets", required: false)
-  </head>
-  <body>
-    <partial name = "Partials/_Sidebar" />
-    <div class="wrapper d-flex flex-column min-vh-100">
-    <partial name="Partials/_Header" />
-      <div class="body flex-grow-1">
-        <div class="container-lg px-4">
-         @RenderBody()
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] · SIMS</title>
+    <link rel="stylesheet" href="~/css/portal.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/portal-reference.css" asp-append-version="true" />
+</head>
+<body class="portal-body">
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <div class="portal-shell">
+        <aside class="portal-sidebar">
+            <a asp-controller="Dashboard" asp-action="Index" class="portal-brand">
+                <span class="brand-mark"><span class="portal-icon icon-school" aria-hidden="true"></span></span>
+                <span><strong>SIMS Portal</strong><small>Academic Management</small></span>
+            </a>
+            <div class="portal-side-profile">
+                <span class="side-avatar" aria-hidden="true">@identity.Initials</span>
+                <div><strong>@identity.Name</strong><small class="role-label" data-role="@role">@PortalText.Role(role)</small></div>
+            </div>
+            <nav aria-label="Main menu" class="portal-navigation">
+                <p class="nav-label">Navigation</p>
+                @if (admin)
+                {
+                    <a asp-controller="Dashboard" asp-action="Index" aria-current="@Current(controller == "Dashboard")">
+                        <span class="portal-icon icon-grid"></span><span>Academic Overview</span></a>
+                    <a asp-controller="Student" asp-action="Index" aria-current="@Current(controller is "Student" or "StudentStatus")">
+                        <span class="portal-icon icon-user"></span><span>Student Management</span></a>
+                    <a asp-controller="Classes" asp-action="Index" aria-current="@Current(controller is "Courses" or "Classes" or "ClassRequests")">
+                        <span class="portal-icon icon-book"></span><span>Classes &amp; Enrollment</span>
+                        @if (pending > 0) { <span class="nav-count">@pending</span> }</a>
+                    <a asp-controller="Accounts" asp-action="Students" aria-current="@Current(controller == "Accounts")">
+                        <span class="portal-icon icon-shield"></span><span>Accounts &amp; Permissions</span></a>
+                }
+                else if (teacher)
+                {
+                    <a asp-controller="Learning" asp-action="Schedule" aria-current="@Current(controller == "Learning")">
+                        <span class="portal-icon icon-calendar"></span><span>Teaching Timetable</span></a>
+                    <a asp-controller="Classes" asp-action="Index" aria-current="@Current(controller is "Classes" or "Courses")">
+                        <span class="portal-icon icon-book"></span><span>My Classes</span></a>
+                    <a asp-controller="Teacher" asp-action="Grades" aria-current="@Current(controller == "Teacher")">
+                        <span class="portal-icon icon-clipboard"></span><span>Grades &amp; Attendance</span></a>
+                    <a asp-controller="Personal" asp-action="Index" aria-current="@Current(controller == "Personal")">
+                        <span class="portal-icon icon-user"></span><span>My Profile</span></a>
+                }
+                else if (User.IsInRole(UserRoles.Student))
+                {
+                    <a asp-controller="Learning" asp-action="Schedule" aria-current="@Current(controller == "Learning" && action == "Schedule")">
+                        <span class="portal-icon icon-calendar"></span><span>Weekly Timetable</span></a>
+                    <a asp-controller="Learning" asp-action="Results" aria-current="@Current(controller == "Learning" && action == "Results")">
+                        <span class="portal-icon icon-school"></span><span>My Courses &amp; Results</span></a>
+                    <a asp-controller="Learning" asp-action="Register" aria-current="@Current(controller == "Learning" && action == "Register")">
+                        <span class="portal-icon icon-file"></span><span>Enrollment & Retakes</span></a>
+                    <a asp-controller="Personal" asp-action="Index" aria-current="@Current(controller is "Personal" or "Student")">
+                        <span class="portal-icon icon-user"></span><span>My Profile</span></a>
+                }
+            </nav>
+            <form asp-controller="Login" asp-action="Logout" method="post" class="side-signout">
+                <button type="submit"><span class="portal-icon icon-exit"></span>Sign Out / Switch Account</button>
+            </form>
+        </aside>
+        <div class="portal-workspace">
+            <header class="portal-topbar">
+                <div class="header-heading"><h1>@ViewData["Title"]</h1>
+                    @if (ViewData["Subtitle"] is string subtitle) { <p>@subtitle</p> }</div>
+                <div class="portal-account">
+                    <details class="notice-menu">
+                        <summary class="notice-trigger" aria-label="System Notifications">
+                            <span class="portal-icon icon-bell"></span>
+                            @if (count > 0) { <span class="notice-count">@(admin ? pending : count)</span> }
+                        </summary>
+                        <div class="notice-panel"><h2>System Notifications</h2>
+                            @if (count == 0) { <p>No notifications.</p> }
+                            @foreach (var notice in identity.Notices) { <p><strong>@notice.Title</strong><br/>@notice.Message</p> }
+                            @if (admin && pending > 0) { <a asp-controller="Classes" asp-action="Index" asp-fragment="requests">View Pending Requests</a> }
+                            else if (count > 0) { <a asp-controller="Learning" asp-action="Register" asp-fragment="requests">View Enrollment Requests</a> }
+                        </div>
+                    </details>
+                    <span class="account-email">@identity.Email</span>
+                    <form asp-controller="Login" asp-action="Logout" method="post">
+                        <button class="btn btn-outline-secondary btn-sm" type="submit">Sign Out</button>
+                    </form>
+                </div>
+            </header>
+            <main id="main" class="portal-main">
+                <partial name="Partials/_Feedback" />
+                @RenderBody()
+            </main>
         </div>
-      </div>
-       <partial name="Partials/_Footer" />
     </div>
-    <!-- CoreUI and necessary plugins-->
-    <script src="~/sims/vendors/coreui/coreui/js/coreui.bundle.min.js"></script>
-    <script src="~/sims/vendors/simplebar/js/simplebar.min.js"></script>
-    <script>
-      const header = document.querySelector("header.header");
-
-      document.addEventListener("scroll", () => {
-        if (header) {
-          header.classList.toggle("shadow-sm", document.documentElement.scrollTop > 0);
-        }
-      });
-    </script>
-    <!-- Plugins and scripts required by this view-->
-    @* <script src="vendors/chart.js/js/chart.umd.js"></script> *@
-    @* <script src="vendors/coreui/chartjs/js/coreui-chartjs.js"></script> *@
-    @* <script src="vendors/coreui/utils/js/index.js"></script> *@
-    <script src="~/sims/js/main.js"></script>
-    
-    @await RenderSectionAsync("javascripts", required: false)
-   
-  </body>
+    <script src="~/js/portal-notices.js" asp-append-version="true" defer></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
 </html>
-

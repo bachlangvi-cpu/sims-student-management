@@ -1,0 +1,89 @@
+@model StudentForm
+@{
+    Layout = "_LayoutSIM";
+    var editing = ViewData["Editing"] is true;
+    var action = editing ? "Edit" : "Create";
+    ViewData["Title"] = editing ? "Edit Profile" : "Add Student";
+    ViewData["Page"] = "Students";
+    ViewData["Breadcrumb"] = ViewData["Title"];
+}
+<div class="card mb-4">
+    <div class="card-header"><h1 class="h4 mb-0">@ViewData["Title"]</h1></div>
+    <div class="card-body">
+        <form asp-action="@action" asp-route-id="@(editing ? Model.Code : null)" method="post" class="row g-3">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="col-md-4">
+                <label asp-for="Code" class="form-label"></label>
+                <input asp-for="Code" class="form-control" readonly="@editing" required />
+                <span asp-validation-for="Code" class="text-danger"></span>
+            </div>
+            <div class="col-md-8">
+                <label asp-for="FullName" class="form-label"></label>
+                <input asp-for="FullName" class="form-control" required />
+                <span asp-validation-for="FullName" class="text-danger"></span>
+            </div>
+            <div class="col-md-8">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" type="email" class="form-control" required />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="Phone" class="form-label"></label>
+                <input asp-for="Phone" type="tel" class="form-control" />
+                <span asp-validation-for="Phone" class="text-danger"></span>
+            </div>
+            <div class="col-md-8">
+                <label asp-for="Program" class="form-label"></label>
+                <input asp-for="Program" class="form-control" required />
+                <span asp-validation-for="Program" class="text-danger"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="AcademicStatus" class="form-label"></label>
+                <select asp-for="AcademicStatus" class="form-select">
+                    <option value="Enrolled">Enrolled</option><option value="On leave">On leave</option><option value="Graduated">Graduated</option>
+                </select>
+                <span asp-validation-for="AcademicStatus" class="text-danger"></span>
+            </div>
+            <div class="col-md-8">
+                <label asp-for="UserId" class="form-label"></label>
+                <select asp-for="UserId" asp-items="Model.Accounts" class="form-select" aria-describedby="studentAccountHelp">
+                    <option value="">Select an existing account</option>
+                </select>
+                <div id="studentAccountHelp" class="form-text">Select an existing account or create a new one below.</div>
+                <span asp-validation-for="UserId" class="text-danger"></span>
+            </div>
+            <div class="col-md-8">
+                <label asp-for="Address" class="form-label"></label>
+                <input asp-for="Address" class="form-control" />
+                <span asp-validation-for="Address" class="text-danger"></span>
+            </div>
+            <div class="col-12">
+                <label asp-for="AcademicProgress" class="form-label"></label>
+                <textarea asp-for="AcademicProgress" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="AcademicProgress" class="text-danger"></span>
+            </div>
+            <div class="col-12 form-check ms-2">
+                <input asp-for="IsActive" class="form-check-input" />
+                <label asp-for="IsActive" class="form-check-label"></label>
+            </div>
+            @if (!editing || Model.UserId is null)
+            {
+                <div class="col-12"><h2 class="h6">Or create a new student account</h2></div>
+                <div class="col-md-6">
+                    <label asp-for="NewUsername" class="form-label"></label>
+                    <input asp-for="NewUsername" class="form-control" autocomplete="off" />
+                    <span asp-validation-for="NewUsername" class="text-danger"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="NewPassword" class="form-label"></label>
+                    <input asp-for="NewPassword" class="form-control" autocomplete="new-password" />
+                    <span asp-validation-for="NewPassword" class="text-danger"></span>
+                </div>
+            }
+            <div class="col-12 d-flex gap-2">
+                <button class="btn btn-primary" type="submit">Save Profile</button>
+                <a class="btn btn-outline-secondary" asp-action="Index">Back to List</a>
+            </div>
+        </form>
+    </div>
+</div>

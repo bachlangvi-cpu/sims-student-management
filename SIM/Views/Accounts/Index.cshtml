@@ -1,0 +1,53 @@
+@model AccountList
+@{
+    Layout = "_LayoutSIM";
+    ViewData["Title"] = "Accounts & Permissions";
+    ViewData["Subtitle"] = "Manage student, instructor, and administrator accounts";
+    var roleName = PortalText.Role(Model.Role);
+    var student = Model.Role == UserRoles.Student;
+    var teacher = Model.Role == UserRoles.Teacher;
+}
+<div class="card toolbar mb-4">
+    <div><h2>Account Directory</h2><p class="muted">Only administrators can create accounts, assign roles, and delete accounts.</p></div>
+    <a class="btn btn-primary" asp-action="Create" asp-route-role="@Model.Role"><span class="portal-icon icon-user"></span>+ Create Account</a>
+</div>
+<nav class="account-tabs mb-4" aria-label="Account groups">
+    <a class="role-tab tab-student" asp-action="Students" aria-current="@(student ? "page" : null)"><strong>1. Students</strong><b>@Model.StudentCount</b><small>Student accounts</small></a>
+    <a class="role-tab tab-teacher" asp-action="Teachers" aria-current="@(teacher ? "page" : null)"><strong>2. Instructors</strong><b>@Model.TeacherCount</b><small>Instructor accounts</small></a>
+    <a class="role-tab tab-admin" asp-action="Admins" aria-current="@(!student && !teacher ? "page" : null)"><strong>3. Administrators</strong><b>@Model.AdminCount</b><small>Administrator accounts</small></a>
+</nav>
+<section class="card flush-table">
+    <div class="card-header panel-heading"><h2>@roleName Accounts</h2><span class="muted">Total accounts: @Model.Rows.Count</span></div>
+    @if (Model.Rows.Count == 0) { <p class="panel muted">There are no accounts with this role.</p> }
+    else
+    {
+        <div class="table-responsive"><table class="table reference-table dark-head">
+            <thead><tr><th>ID</th><th>Username</th><th>Full name</th><th>Email &amp; phone</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>
+            @foreach (var account in Model.Rows)
+            {
+                var state = account.Active ? "Active" : "Inactive";
+                <tr><td>@account.Id</td><td><strong>@account.Username</strong></td><td>@(account.FullName ?? account.Username)</td>
+                    <td>@account.Email<small class="detail-line">@account.Phone @account.Address</small></td>
+                    <td><form class="inline-role" asp-action="ChangeAccess" asp-route-id="@account.Id" method="post">
+                        <input type="hidden" name="role" value="@Model.Role"/>
+                        <select class="form-select" name="newRole" aria-label="Role for @account.Username">
+                            @foreach (var value in new[] { UserRoles.Student, UserRoles.Teacher, UserRoles.Admin })
+                            {
+                                <option value="@value" selected="@(value == Model.Role)">@PortalText.Role(value)</option>
+                            }
+                        </select>
+                        <button type="submit" class="btn btn-soft btn-sm">Save</button>
+                    </form></td>
+                    <td><form asp-action="ChangeAccess" asp-route-id="@account.Id" method="post">
+                        <input type="hidden" name="role" value="@Model.Role"/>
+                        <button class="pill pill-button" data-state="@state" name="active" value="@(!account.Active ? "true" : "false")"
+                                title="@(account.Active ? "Lock account" : "Unlock account")" type="submit">@PortalText.Status(state)</button>
+                    </form></td>
+                    <td><a class="btn btn-outline-danger btn-sm" asp-action="Delete" asp-route-id="@account.Id" asp-route-role="@Model.Role">Delete</a></td>
+                </tr>
+            }
+            </tbody>
+        </table></div>
+    }
+</section>

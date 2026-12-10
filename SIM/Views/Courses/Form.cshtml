@@ -1,0 +1,42 @@
+@model CourseForm
+@{
+    Layout = "_LayoutSIM";
+    var editing = ViewData["Editing"] is true;
+    var action = editing ? "Edit" : "Create";
+    ViewData["Title"] = editing ? "Edit Course" : "Create Course";
+    ViewData["Page"] = "Courses";
+    ViewData["Breadcrumb"] = ViewData["Title"];
+}
+<div class="card mb-4">
+    <div class="card-header"><h1 class="h4 mb-0">@ViewData["Title"]</h1></div>
+    <div class="card-body">
+        <form asp-action="@action" asp-route-id="@(editing ? Model.Code : null)" method="post" class="row g-3">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="col-md-4">
+                <label asp-for="Code" class="form-label"></label>
+                <input asp-for="Code" class="form-control" readonly="@editing" required />
+                <span asp-validation-for="Code" class="text-danger"></span>
+            </div>
+            <div class="col-md-8">
+                <label asp-for="Name" class="form-label"></label>
+                <input asp-for="Name" class="form-control" required />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+            <div class="col-12">
+                <label asp-for="Program" class="form-label"></label>
+                <input asp-for="Program" class="form-control" required />
+                <span asp-validation-for="Program" class="text-danger"></span>
+            </div>
+            <div class="col-12">
+                <div class="form-check">
+                    <input asp-for="IsOpen" class="form-check-input" />
+                    <label asp-for="IsOpen" class="form-check-label"></label>
+                </div>
+            </div>
+            <div class="col-12 d-flex gap-2">
+                <button class="btn btn-primary" type="submit">Save Course</button>
+                <a class="btn btn-outline-secondary" asp-action="Index">Back to List</a>
+            </div>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,56 @@
+@model AccountForm
+@{
+    Layout = "_LayoutSIM";
+    ViewData["Title"] = "Create Account";
+    var returnAction = Model.Role == UserRoles.Admin ? "Admins" : Model.Role == UserRoles.Teacher ? "Teachers" : "Students";
+}
+<div class="page-heading"><div><h1>Create Account</h1><p class="muted">Select a role for the new account.</p></div></div>
+<div class="card card-body">
+    <form asp-action="Create" method="post" class="row">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="col-md-6">
+            <label asp-for="Username" class="form-label"></label>
+            <input asp-for="Username" class="form-control" autocomplete="off" required />
+            <span asp-validation-for="Username" class="text-danger"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="Email" class="form-label"></label>
+            <input asp-for="Email" type="email" class="form-control" required />
+            <span asp-validation-for="Email" class="text-danger"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="Password" class="form-label"></label>
+            <input asp-for="Password" class="form-control" autocomplete="new-password" required />
+            <span asp-validation-for="Password" class="text-danger"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="Role" class="form-label"></label>
+            <select asp-for="Role" class="form-select" data-account-role>
+                <option value="@UserRoles.Student">Student</option>
+                <option value="@UserRoles.Teacher">Instructor</option>
+                <option value="@UserRoles.Admin">Administrator</option>
+            </select>
+            <span asp-validation-for="Role" class="text-danger"></span>
+        </div>
+        <div class="col-md-6"><label asp-for="FullName" class="form-label"></label><input asp-for="FullName" class="form-control" /><span asp-validation-for="FullName" class="text-danger"></span></div>
+        <div class="col-md-6"><label asp-for="Phone" class="form-label"></label><input asp-for="Phone" class="form-control" /><span asp-validation-for="Phone" class="text-danger"></span></div>
+        <div><label asp-for="Address" class="form-label"></label><input asp-for="Address" class="form-control" /><span asp-validation-for="Address" class="text-danger"></span></div>
+        <div class="col-md-6" data-student-field hidden="@(Model.Role != UserRoles.Student)">
+            <label asp-for="StudentCode" class="form-label"></label>
+            <input asp-for="StudentCode" class="form-control" placeholder="Leave blank to generate a student ID" />
+            <span asp-validation-for="StudentCode" class="text-danger"></span>
+        </div>
+        <div class="col-md-6" data-student-field hidden="@(Model.Role != UserRoles.Student)">
+            <label asp-for="Program" class="form-label"></label>
+            <input asp-for="Program" class="form-control" placeholder="Unassigned" />
+            <span asp-validation-for="Program" class="text-danger"></span>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-primary" type="submit">Create Account</button>
+            <a class="btn btn-outline-secondary" asp-action="@returnAction">Cancel</a>
+        </div>
+    </form>
+</div>
+@section Scripts {
+    <script src="~/js/account-form.js" asp-append-version="true" defer></script>
+}

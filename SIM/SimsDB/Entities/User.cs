@@ -1,9 +1,10 @@
-﻿namespace SIM.SimsDB.Entities
+namespace SIM.SimsDB.Entities
 {
     public class User
     {
         public int Id { get; set; }
         public string Uername { get; set; } = null!;
+        public string? DisplayName { get; set; }
         public string Email { get; set; } =null!;
         public string Passwork { get; set; } = null!;
         public string? Phone {  get; set; }

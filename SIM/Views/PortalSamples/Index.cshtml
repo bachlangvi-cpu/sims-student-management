@@ -1,0 +1,16 @@
+@{
+    Layout = "_LayoutSIM";
+    ViewData["Title"] = "Set Up Sample Data";
+    ViewData["Subtitle"] = "Create a separate set of records to preview schedules, grades, and enrollment requests";
+}
+<section class="card panel profile-panel">
+    <h2>SIMS Sample Data</h2>
+    <p>The sample set uses unique IDs and adds its own accounts, classes, and student profiles.</p>
+    <form asp-action="Index" method="post">
+        <div asp-validation-summary="All" class="text-danger"></div>
+        <label for="sample-password" class="form-label">Password for the sample accounts</label>
+        <input class="form-control mb-3" id="sample-password" name="password" type="password" autocomplete="new-password" minlength="5" maxlength="72" required />
+        <label class="choice mb-3"><input type="checkbox" name="confirmed" value="true" required /> Confirm that you want to add sample data to SQL Server.</label>
+        <button class="btn btn-primary" type="submit">Add Sample Data</button>
+    </form>
+</section>

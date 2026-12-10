@@ -1,0 +1,68 @@
+@model TrainingDirectory
+@inject PortalQueries Portal
+@{
+    Layout = "_LayoutSIM";
+    ViewData["Title"] = "Classes & Enrollment";
+    ViewData["Subtitle"] = "Create classes, assign instructors, and review student enrollment requests";
+    var archived = ViewData["Archived"] is true;
+}
+<div class="card toolbar mb-4">
+    <p>@(archived ? "View archived classes and their records." : "Create class sections, assign instructors, and review student enrollment requests.")</p>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-outline-secondary" asp-action="Index" asp-route-archived="@(!archived)">@(archived ? "Active Classes" : "Archived Classes")</a>
+        @if (!archived)
+        {
+            <details class="quick-actions">
+                <summary class="btn btn-violet">+ Add Class or Course</summary>
+                <div><a asp-action="Create">Create Class</a><a asp-controller="Courses" asp-action="Create">Create Course</a><a asp-controller="Courses" asp-action="Index">Courses</a></div>
+            </details>
+        }
+    </div>
+</div>
+@if (!archived)
+{
+<section class="card panel request-panel mb-4" id="requests">
+    <div class="panel-heading">
+        <h2>Student Enrollment Requests <span class="pill amber">@Model.PendingCount pending</span></h2>
+        <a asp-controller="ClassRequests" asp-action="Index" asp-route-history="true">Request History</a>
+    </div>
+    <p class="muted">Students are notified when an administrator approves or rejects a request.</p>
+    @{
+        ViewData["Directory"] = true;
+    }
+    <partial name="~/Views/ClassRequests/_RequestTable.cshtml" model="Model.Requests" />
+</section>
+}
+<div id="classes" class="classes-grid">
+    @foreach (var card in Model.Classes)
+    {
+        <article class="card class-card">
+            <div class="card-meta"><a class="pill" asp-action="Details" asp-route-id="@card.Section.Id">@card.Section.Code</a><span>@(card.Credits > 0 ? $"{card.Credits} credits" : "No credits set")</span></div>
+            <h2>@card.Section.CourseName</h2>
+            <p><span>Instructors:</span> <strong>@card.Teachers</strong></p>
+            <p><span>Schedule:</span> @Portal.ScheduleLabel(card)</p>
+            <p><span>Rooms:</span> @string.Join(", ", card.Meetings.Select(m => m.Room).Distinct())</p>
+            <footer>
+                <strong>Enrollment: @card.Section.RosterSize@(card.Capacity.HasValue ? "/" + card.Capacity : "")</strong>
+                @if (!archived)
+                {
+                    <div class="d-flex flex-wrap gap-2">
+                        <button class="enrollment-link" type="button" data-open-enrollment data-section-id="@card.Section.Id"
+                                data-section-name="@card.Section.Code – @card.Section.CourseName" aria-haspopup="dialog">+ Assign Student</button>
+                        <a class="danger-text" asp-action="Delete" asp-route-id="@card.Section.Id">Delete Class</a>
+                    </div>
+                }
+            </footer>
+        </article>
+    }
+</div>
+@if (Model.Classes.Count == 0) { <div class="card panel"><p class="muted">@(archived ? "There are no archived classes." : "There are no classes.")</p></div> }
+
+@if (!archived)
+{
+    <partial name="_EnrollmentDialog" />
+}
+
+@section Scripts {
+    @if (!archived) { <script src="~/js/class-enrollment.js" asp-append-version="true" defer></script> }
+}

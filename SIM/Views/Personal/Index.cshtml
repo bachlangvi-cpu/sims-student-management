@@ -1,0 +1,19 @@
+@model PersonalContact
+@{
+    Layout = "_LayoutSIM";
+    ViewData["Title"] = "My Profile";
+    ViewData["Subtitle"] = "View account information and update your contact details";
+}
+<section class="card panel profile-panel">
+    <h2>Personal Account Information</h2>
+    <p class="muted">You can update your phone number and address. An administrator assigns your role.</p>
+    <form asp-action="Index" method="post" class="row">
+        <div asp-validation-summary="All" class="text-danger"></div>
+        <div class="col-md-6"><label class="form-label" for="username">Username (read-only)</label><input class="form-control" id="username" value="@Model.Username" readonly /></div>
+        <div class="col-md-6"><label class="form-label" for="role">Role (read-only)</label><input class="form-control" id="role" value="@Model.Role" readonly /></div>
+        <div><label class="form-label" for="email">Email (read-only)</label><input class="form-control" id="email" value="@Model.Email" readonly /></div>
+        <div class="col-md-6"><label class="form-label" for="Phone">Contact phone number</label><input class="form-control" id="Phone" name="Phone" value="@Model.Form.Phone" maxlength="20" /></div>
+        <div class="col-md-6"><label class="form-label" for="Address">Current address</label><input class="form-control" id="Address" name="Address" value="@Model.Form.Address" maxlength="50" /></div>
+        <div class="profile-submit"><button class="btn btn-primary" type="submit">Save Contact Details</button></div>
+    </form>
+</section>

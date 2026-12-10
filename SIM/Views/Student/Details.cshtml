@@ -1,0 +1,75 @@
+@model StudentDetails
+@{
+    Layout = "_LayoutSIM";
+    ViewData["Title"] = "Student Profile";
+    ViewData["Page"] = "Students";
+    ViewData["Breadcrumb"] = "Profile";
+    var student = Model.Student;
+}
+<div class="card mb-4">
+    <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <h1 class="h4 mb-0">Student Profile</h1>
+        @if (student is not null && User.IsInRole(UserRoles.Admin))
+        {
+            <div class="d-flex gap-2">
+                <a class="btn btn-outline-secondary" asp-action="Index">Student Directory</a>
+                <a class="btn btn-primary" asp-action="Edit" asp-route-id="@student.Code">Edit Profile</a>
+            </div>
+        }
+        @if (student is not null && User.IsInRole(UserRoles.Student))
+        {
+            <a class="btn btn-outline-primary" asp-action="Contact">Edit Contact Details</a>
+        }
+    </div>
+    <div class="card-body">
+        @if (student is null)
+        {
+            <p class="mb-0">Your account is not linked to a student profile. Contact your administrator.</p>
+        }
+        else
+        {
+            <dl class="row mb-0">
+                <dt class="col-sm-4">Student ID</dt><dd class="col-sm-8">@student.Code</dd>
+                <dt class="col-sm-4">Full name</dt><dd class="col-sm-8">@student.FullName</dd>
+                <dt class="col-sm-4">Email</dt><dd class="col-sm-8">@student.Email</dd>
+                <dt class="col-sm-4">Phone</dt><dd class="col-sm-8">@(string.IsNullOrWhiteSpace(student.Phone) ? "Not provided" : student.Phone)</dd>
+                <dt class="col-sm-4">Academic program</dt><dd class="col-sm-8">@PortalText.Program(student.Program)</dd>
+                <dt class="col-sm-4">Academic status</dt><dd class="col-sm-8">@PortalText.Status(student.AcademicStatus)</dd>
+                <dt class="col-sm-4">Address</dt><dd class="col-sm-8">@student.Address</dd>
+                @if (User.IsInRole(UserRoles.Admin))
+                {
+                    <dt class="col-sm-4">Academic Progress Notes</dt><dd class="col-sm-8">@student.AcademicProgress</dd>
+                }
+                <dt class="col-sm-4">Student status</dt><dd class="col-sm-8"><span class="pill" data-state="@student.Lifecycle">@PortalText.Status(student.Lifecycle)</span></dd>
+                <dt class="col-sm-4">Account status</dt><dd class="col-sm-8">@(student.IsActive ? "Active" : "Locked")</dd>
+                <dt class="col-sm-4">Created (Vietnam time)</dt><dd class="col-sm-8">@student.CreatedAt.ToOffset(TimeSpan.FromHours(7)).ToString("dd/MM/yyyy HH:mm")</dd>
+                <dt class="col-sm-4">Updated (Vietnam time)</dt><dd class="col-sm-8">@(student.UpdatedAt?.ToOffset(TimeSpan.FromHours(7)).ToString("dd/MM/yyyy HH:mm") ?? "—")</dd>
+            </dl>
+        }
+    </div>
+</div>
+@if (student is not null && User.IsInRole(UserRoles.Admin))
+{
+    <partial name="_StudentActions" model="student" />
+}
+@if (student is not null)
+{
+    <div class="card mb-4">
+        <div class="card-header"><h2 class="h5 mb-0">Enrolled Courses</h2></div>
+        <div class="card-body">
+            @if (Model.Courses.Count == 0)
+            {
+                <p class="mb-0 text-body-secondary">There are no courses.</p>
+            }
+            else
+            {
+                <ul class="list-group list-group-flush">
+                    @foreach (var course in Model.Courses)
+                    {
+                        <li class="list-group-item"><strong>@course.Code</strong> @course.Name</li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
+}

@@ -1,25 +1,40 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+@model TrainingOverview
+@inject PortalQueries Portal
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Environment
 @{
-    Layout = "~/Views/Shared/_LayoutSIM.cshtml";
-    ViewData["Title"] = "Dashboard";
-    ViewData["Page"] = "Home";
-    ViewData["Breadcrumb"] = "Dashboard";
-
-    // Ép kiểu dữ liệu an toàn từ ViewData
-    var age = (int)(ViewData["age"] ?? 0);
-    var name = ViewData["name"] as string;
+    Layout = "_LayoutSIM";
+    ViewData["Title"] = "Academic Overview";
+    ViewData["Subtitle"] = "Student, instructor, and enrollment statistics";
 }
-
-<div class="row">
-    <div class="col">
-        <h4>
-            Dashboard page!!!
-        </h4>
-        <p>Welcome @name _ @age</p>
-        <p>Product ID: @Model.Id</p>
-        <p>Product Name: @Model.Name</p>
-        <p>Product Price: @Model.Price</p>
-    </div>
+<section class="portal-stats" aria-label="Academic statistics">
+    <article class="stat-card"><span class="stat-icon"><span class="portal-icon icon-user"></span></span><p>Student Profiles</p><strong>@Model.StudentCount</strong><small class="teal-text">In the student directory</small></article>
+    <article class="stat-card"><span class="stat-icon violet"><span class="portal-icon icon-book"></span></span><p>Open Class Sections</p><strong>@Model.OpenCount</strong><small>Accepting enrollments</small></article>
+    <article class="stat-card"><span class="stat-icon teal"><span class="portal-icon icon-user"></span></span><p>Instructors</p><strong>@Model.TeacherCount</strong><small>Instructor accounts</small></article>
+    <article class="stat-card"><span class="stat-icon rose"><span class="portal-icon icon-bell"></span></span><p>Pending Enrollment Requests</p><strong class="danger-text">@Model.PendingCount</strong><a asp-controller="Classes" asp-action="Index" asp-fragment="requests">Review Requests</a></article>
+</section>
+<div class="overview-grid">
+    <section class="card panel">
+        <header class="panel-heading"><h2>Classes and Assigned Instructors</h2><a asp-controller="Classes" asp-action="Create">+ Create Class</a></header>
+        @if (Model.Classes.Count == 0) { <p class="muted">There are no open class sections.</p> }
+        else
+        {
+            <div class="table-responsive"><table class="table reference-table">
+                <thead><tr><th>Class code</th><th>Course name</th><th>Instructor</th><th>Schedule</th><th>Enrollment</th></tr></thead>
+                <tbody>
+                @foreach (var c in Model.Classes)
+                {
+                    <tr><td><a class="code-link" asp-controller="Classes" asp-action="Details" asp-route-id="@c.Section.Id">@c.Section.Code</a></td>
+                        <td>@c.Section.CourseName</td><td>@c.Teachers</td><td>@Portal.ScheduleLabel(c)</td><td>@c.Section.RosterSize@(c.Capacity.HasValue ? "/" + c.Capacity : "")</td></tr>
+                }
+                </tbody>
+            </table></div>
+        }
+    </section>
+    <section class="card panel quick-admin">
+        <h2>Quick Actions</h2><p class="muted">Administrator tools</p>
+        <a class="btn btn-primary" asp-controller="Accounts" asp-action="Create"><span class="portal-icon icon-user"></span>Create Account</a>
+        <a class="btn btn-soft" asp-controller="Classes" asp-action="Index"><span class="portal-icon icon-book"></span>Create Class or Course</a>
+        <a class="btn btn-soft" asp-controller="Student" asp-action="Create"><span class="portal-icon icon-file"></span>Register Student</a>
+        @if (Environment.IsDevelopment()) { <a class="btn btn-soft" asp-controller="PortalSamples" asp-action="Index">Set Up Sample Data</a> }
+    </section>
 </div>

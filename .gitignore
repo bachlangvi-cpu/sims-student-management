@@ -4,7 +4,8 @@
 *.csproj.user
 *.suo
 .DS_Store
-.env
-*.pfx
-*.p12
-appsettings.Local.json
+SIM/App_Data/
+**/TestResults/
+*.bak
+*.mdf
+*.ldf

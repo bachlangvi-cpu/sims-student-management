@@ -1,17 +1,42 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+@model Page<Course>
 @{
-    Layout = "~/Views/Shared/_LayoutSIM.cshtml";
-    ViewData["Title"] = "Courses";
-    ViewData["Page"] = "Courses";
-    ViewData["Breadcrumb"] = "List";
+    Layout = "_LayoutSIM";
+    var admin = User.IsInRole(UserRoles.Admin);
+    ViewData["Title"] = admin ? "Courses" : "My Courses";
+    ViewData["Page"] = "Academics";
+    ViewData["Breadcrumb"] = ViewData["Title"];
 }
-
-<div class="row">
-    <div class="col">
-        <h4>
-            Courses page!!!
-        </h4>
+<div class="card mb-4">
+    <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <h1 class="h4 mb-0">@ViewData["Title"]</h1>
+        @if (admin)
+        {
+            <a class="btn btn-primary" asp-action="Create">Create Course</a>
+        }
+    </div>
+    <div class="card-body">
+        @if (Model.Total == 0)
+        {
+            <p class="mb-0 text-body-secondary">There are no courses.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead><tr><th scope="col">Code</th><th scope="col">Course name</th><th scope="col">Program</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
+                    <tbody>
+                    @foreach (var course in Model.Rows)
+                    {
+                        <tr>
+                            <td>@course.Code</td><td>@course.Name</td><td>@PortalText.Program(course.Program)</td>
+                            <td>@(course.IsOpen ? "Open" : "Closed")</td>
+                            <td><a asp-action="Details" asp-route-id="@course.Code">View Details</a></td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+            <partial name="Partials/_Pager" model="@(new Pager(Model.Number, Model.TotalPages, Model.Total))" />
+        }
     </div>
 </div>
