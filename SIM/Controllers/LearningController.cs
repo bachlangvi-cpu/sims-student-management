@@ -54,7 +54,7 @@ public sealed class LearningController(WeeklySchedules schedules, RegistrationRe
     {
         if (UserId() is not int id) return Forbid();
         var error = requests.Submit(id, sectionId, retake, reason);
-        TempData[error is null ? "Success" : "Error"] = error ?? "Your request was sent to an administrator for review.";
+        TempData[error is null ? "Success" : "Error"] = error ?? "Đã gửi yêu cầu đến quản trị viên để duyệt.";
         return RedirectToAction(nameof(Register), null, null, "requests");
     }
 

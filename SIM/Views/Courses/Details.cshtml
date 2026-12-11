@@ -10,74 +10,74 @@
     <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
         <h1 class="h4 mb-0">@Model.Course.Name</h1>
         <div class="d-flex gap-2">
-            <a class="btn btn-outline-secondary" asp-action="Index">Course</a>
+            <a class="btn btn-outline-secondary" asp-action="Index">Môn học</a>
             @if (admin)
             {
-                <a class="btn btn-primary" asp-action="Edit" asp-route-id="@Model.Course.Code">Edit Course</a>
+                <a class="btn btn-primary" asp-action="Edit" asp-route-id="@Model.Course.Code">Sửa môn học</a>
             }
         </div>
     </div>
     <div class="card-body">
         <dl class="row mb-0">
-            <dt class="col-sm-4">Course code</dt><dd class="col-sm-8">@Model.Course.Code</dd>
-            <dt class="col-sm-4">Academic program</dt><dd class="col-sm-8">@PortalText.Program(Model.Course.Program)</dd>
-            <dt class="col-sm-4">Status</dt><dd class="col-sm-8">@(Model.Course.IsOpen ? "Open" : "Closed")</dd>
+            <dt class="col-sm-4">Mã môn học</dt><dd class="col-sm-8">@Model.Course.Code</dd>
+            <dt class="col-sm-4">Chương trình đào tạo</dt><dd class="col-sm-8">@PortalText.Program(Model.Course.Program)</dd>
+            <dt class="col-sm-4">Trạng thái</dt><dd class="col-sm-8">@(Model.Course.IsOpen ? "Đang mở" : "Đã đóng")</dd>
         </dl>
     </div>
 </div>
 @if (admin && Model.Course.IsOpen)
 {
     <div class="card mb-4">
-        <div class="card-header"><h2 class="h5 mb-0">Enroll a Student in the Course</h2></div>
+        <div class="card-header"><h2 class="h5 mb-0">Xếp sinh viên vào môn học</h2></div>
         <div class="card-body">
             <form asp-action="Details" asp-route-id="@Model.Course.Code" method="get" class="row g-2 align-items-end mb-3">
                 <div class="col-sm-7">
-                    <label class="form-label" for="candidateSearch">Find students in the same program by ID or name</label>
+                    <label class="form-label" for="candidateSearch">Tìm sinh viên cùng chương trình theo mã hoặc họ tên</label>
                     <input class="form-control" id="candidateSearch" name="search" value="@Model.Search" />
                 </div>
-                <div class="col-auto"><button class="btn btn-outline-primary" type="submit">Search</button></div>
+                <div class="col-auto"><button class="btn btn-outline-primary" type="submit">Tìm kiếm</button></div>
             </form>
             @if (Model.EligibleStudents.Count == 0)
             {
-                <p class="mb-0 text-body-secondary">No matching students found.</p>
+                <p class="mb-0 text-body-secondary">Không tìm thấy sinh viên phù hợp.</p>
             }
             else
             {
                 <form asp-controller="Enrollments" asp-action="Create" method="post" class="row g-2 align-items-end">
                     <input type="hidden" name="courseCode" value="@Model.Course.Code" />
                     <div class="col-sm-7">
-                        <label class="form-label" for="studentCode">Student</label>
+                        <label class="form-label" for="studentCode">Sinh viên</label>
                         <select name="studentCode" id="studentCode" class="form-select" required>
-                            <option value="">Select a student</option>
+                            <option value="">Chọn sinh viên</option>
                             @foreach (var student in Model.EligibleStudents)
                             {
                                 <option value="@student.Code">@student.Code · @student.FullName</option>
                             }
                         </select>
                     </div>
-                    <div class="col-auto"><button class="btn btn-primary" type="submit">Enroll Student</button></div>
+                    <div class="col-auto"><button class="btn btn-primary" type="submit">Xếp lớp</button></div>
                 </form>
                 @if (Model.EligibleStudents.Count == 50)
                 {
-                    <p class="form-text mb-0">Up to 50 results are shown. Search by ID or name to narrow the list.</p>
+                    <p class="form-text mb-0">Hiển thị tối đa 50 kết quả. Tìm theo mã hoặc họ tên để thu hẹp danh sách.</p>
                 }
             }
         </div>
     </div>
 }
 <div class="card mb-4">
-    <div class="card-header"><h2 class="h5 mb-0">Enrolled Students</h2></div>
+    <div class="card-header"><h2 class="h5 mb-0">Sinh viên đã được xếp</h2></div>
     <div class="card-body">
         @if (Model.Students.Total == 0)
         {
-            <p class="mb-0 text-body-secondary">There are no students enrolled in this course.</p>
+            <p class="mb-0 text-body-secondary">Chưa có sinh viên nào được xếp vào môn học này.</p>
         }
         else
         {
             <div class="table-responsive">
                 <table class="table table-hover align-middle">
-                    <thead><tr><th scope="col">Student ID</th><th scope="col">Full name</th>
-                    @if (admin) { <th scope="col">Actions</th> }
+                    <thead><tr><th scope="col">Mã sinh viên</th><th scope="col">Họ và tên</th>
+                    @if (admin) { <th scope="col">Thao tác</th> }
                     </tr></thead>
                     <tbody>
                     @foreach (var student in Model.Students.Rows)
@@ -90,7 +90,7 @@
                                     <form asp-controller="Enrollments" asp-action="Remove" method="post">
                                         <input type="hidden" name="courseCode" value="@Model.Course.Code" />
                                         <input type="hidden" name="studentCode" value="@student.Code" />
-                                        <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Remove @student.FullName from this course">Remove</button>
+                                        <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Gỡ @student.FullName khỏi môn học">Gỡ</button>
                                     </form>
                                 </td>
                             }

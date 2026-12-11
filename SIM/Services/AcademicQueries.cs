@@ -20,6 +20,9 @@ public sealed class AcademicQueries(SimsDbContext db)
     public StudentDetails? FindStudent(string code) =>
         MakeDetails(db.Students.AsNoTracking().FirstOrDefault(s => s.Code == code && s.Lifecycle != StudentLifecycle.Deleted));
 
+    public StudentProfile? FindStudentForRemoval(string code) =>
+        db.Students.AsNoTracking().SingleOrDefault(s => s.Code == code);
+
     public StudentDetails? FindStudentAccount(int userId) =>
         MakeDetails(db.Students.AsNoTracking().FirstOrDefault(s => s.UserId == userId && s.Lifecycle != StudentLifecycle.Deleted));
 

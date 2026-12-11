@@ -4,10 +4,10 @@ namespace SIM.Models;
 
 public class LoginViewModel
 {
-    [Required(ErrorMessage = "Enter your username or email.")]
+    [Required(ErrorMessage = "Nhập tên đăng nhập hoặc email.")]
     public string Username { get; set; } = "";
 
-    [Required(ErrorMessage = "Enter a password.")]
+    [Required(ErrorMessage = "Nhập mật khẩu.")]
     public string Password { get; set; } = "";
     public string? ReturnUrl { get; set; }
 }

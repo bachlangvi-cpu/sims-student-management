@@ -1,28 +1,28 @@
 @model AccountList
 @{
     Layout = "_LayoutSIM";
-    ViewData["Title"] = "Accounts & Permissions";
-    ViewData["Subtitle"] = "Manage student, instructor, and administrator accounts";
+    ViewData["Title"] = "Tài khoản & Phân quyền";
+    ViewData["Subtitle"] = "Quản lý tài khoản theo vai trò sinh viên, giảng viên và quản trị viên";
     var roleName = PortalText.Role(Model.Role);
     var student = Model.Role == UserRoles.Student;
     var teacher = Model.Role == UserRoles.Teacher;
 }
 <div class="card toolbar mb-4">
-    <div><h2>Account Directory</h2><p class="muted">Only administrators can create accounts, assign roles, and delete accounts.</p></div>
-    <a class="btn btn-primary" asp-action="Create" asp-route-role="@Model.Role"><span class="portal-icon icon-user"></span>+ Create Account</a>
+    <div><h2>Tài khoản hệ thống</h2><p class="muted">Quản trị viên có quyền cấp, phân quyền và xóa tài khoản.</p></div>
+    <a class="btn btn-primary" asp-action="Create" asp-route-role="@Model.Role"><span class="portal-icon icon-user"></span>+ Cấp tài khoản &amp; Phân quyền</a>
 </div>
-<nav class="account-tabs mb-4" aria-label="Account groups">
-    <a class="role-tab tab-student" asp-action="Students" aria-current="@(student ? "page" : null)"><strong>1. Students</strong><b>@Model.StudentCount</b><small>Student accounts</small></a>
-    <a class="role-tab tab-teacher" asp-action="Teachers" aria-current="@(teacher ? "page" : null)"><strong>2. Instructors</strong><b>@Model.TeacherCount</b><small>Instructor accounts</small></a>
-    <a class="role-tab tab-admin" asp-action="Admins" aria-current="@(!student && !teacher ? "page" : null)"><strong>3. Administrators</strong><b>@Model.AdminCount</b><small>Administrator accounts</small></a>
+<nav class="account-tabs mb-4" aria-label="Nhóm tài khoản">
+    <a class="role-tab tab-student" asp-action="Students" aria-current="@(student ? "page" : null)"><strong>1. Mục Sinh viên</strong><b>@Model.StudentCount</b><small>Tài khoản học viên</small></a>
+    <a class="role-tab tab-teacher" asp-action="Teachers" aria-current="@(teacher ? "page" : null)"><strong>2. Mục Giảng viên</strong><b>@Model.TeacherCount</b><small>Tài khoản giảng dạy</small></a>
+    <a class="role-tab tab-admin" asp-action="Admins" aria-current="@(!student && !teacher ? "page" : null)"><strong>3. Mục Quản trị viên</strong><b>@Model.AdminCount</b><small>Quản trị hệ thống</small></a>
 </nav>
 <section class="card flush-table">
-    <div class="card-header panel-heading"><h2>@roleName Accounts</h2><span class="muted">Total accounts: @Model.Rows.Count</span></div>
-    @if (Model.Rows.Count == 0) { <p class="panel muted">There are no accounts with this role.</p> }
+    <div class="card-header panel-heading"><h2>Tài khoản @roleName</h2><span class="muted">Tổng số tài khoản: @Model.Rows.Count</span></div>
+    @if (Model.Rows.Count == 0) { <p class="panel muted">Chưa có tài khoản nào thuộc vai trò này.</p> }
     else
     {
         <div class="table-responsive"><table class="table reference-table dark-head">
-            <thead><tr><th>ID</th><th>Username</th><th>Full name</th><th>Email &amp; phone</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead>
+            <thead><tr><th>Mã</th><th>Tên đăng nhập</th><th>Họ và tên</th><th>Email và SĐT</th><th>Vai trò</th><th>Trạng thái</th><th>Quản lý</th></tr></thead>
             <tbody>
             @foreach (var account in Model.Rows)
             {
@@ -31,20 +31,20 @@
                     <td>@account.Email<small class="detail-line">@account.Phone @account.Address</small></td>
                     <td><form class="inline-role" asp-action="ChangeAccess" asp-route-id="@account.Id" method="post">
                         <input type="hidden" name="role" value="@Model.Role"/>
-                        <select class="form-select" name="newRole" aria-label="Role for @account.Username">
+                        <select class="form-select" name="newRole" aria-label="Vai trò của @account.Username">
                             @foreach (var value in new[] { UserRoles.Student, UserRoles.Teacher, UserRoles.Admin })
                             {
                                 <option value="@value" selected="@(value == Model.Role)">@PortalText.Role(value)</option>
                             }
                         </select>
-                        <button type="submit" class="btn btn-soft btn-sm">Save</button>
+                        <button type="submit" class="btn btn-soft btn-sm">Lưu</button>
                     </form></td>
                     <td><form asp-action="ChangeAccess" asp-route-id="@account.Id" method="post">
                         <input type="hidden" name="role" value="@Model.Role"/>
                         <button class="pill pill-button" data-state="@state" name="active" value="@(!account.Active ? "true" : "false")"
-                                title="@(account.Active ? "Lock account" : "Unlock account")" type="submit">@PortalText.Status(state)</button>
+                                title="@(account.Active ? "Khóa tài khoản" : "Mở khóa tài khoản")" type="submit">@PortalText.Status(state)</button>
                     </form></td>
-                    <td><a class="btn btn-outline-danger btn-sm" asp-action="Delete" asp-route-id="@account.Id" asp-route-role="@Model.Role">Delete</a></td>
+                    <td><a class="btn btn-outline-danger btn-sm" asp-action="Delete" asp-route-id="@account.Id" asp-route-role="@Model.Role">Xóa</a></td>
                 </tr>
             }
             </tbody>

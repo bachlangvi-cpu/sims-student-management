@@ -16,7 +16,7 @@ async function loadAttendanceSlots() {
     document.getElementById("attendance-section").value = sectionId;
     document.getElementById("attendance-student").value = studentCode;
     attendanceSlot.disabled = true;
-    attendanceSlot.replaceChildren(new Option("Select a scheduled time slot", ""));
+    attendanceSlot.replaceChildren(new Option("Chọn ca theo lịch", ""));
     updateAttendanceActions();
     attendanceStatus.textContent = "";
     if (!sectionId || !studentCode || !attendanceDate.value || !attendanceDate.validity.valid) return;
@@ -25,18 +25,18 @@ async function loadAttendanceSlots() {
     attendanceRequest = request;
     const url = new URL(attendanceForm.dataset.slotsUrl, window.location.href);
     url.search = new URLSearchParams({ sectionId, studentCode, date: attendanceDate.value });
-    attendanceStatus.textContent = "Loading scheduled time slots…";
+    attendanceStatus.textContent = "Đang tải ca học…";
     try {
         const response = await fetch(url, { signal: request.signal });
         if (!response.ok || response.redirected) throw new Error("Cannot load attendance slots.");
         const { slots, message } = await response.json();
         if (request.signal.aborted) return;
-        for (const { slot, room } of slots) attendanceSlot.add(new Option(`Slot ${slot} · Room ${room}`, slot));
+        for (const { slot, room } of slots) attendanceSlot.add(new Option(`Ca ${slot} · Phòng ${room}`, slot));
         attendanceSlot.disabled = slots.length === 0;
         if (slots.length === 1) attendanceSlot.value = slots[0].slot;
         attendanceStatus.textContent = message ?? "";
     } catch {
-        if (!request.signal.aborted) attendanceStatus.textContent = "Could not load time slots. Select the date or student again to retry.";
+        if (!request.signal.aborted) attendanceStatus.textContent = "Không tải được ca học. Chọn lại ngày hoặc sinh viên để thử lại.";
     }
     updateAttendanceActions();
 }

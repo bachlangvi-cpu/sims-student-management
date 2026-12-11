@@ -5,40 +5,40 @@ namespace SIM.Models.Academic;
 
 public sealed class SectionForm
 {
-    [Display(Name = "Class code")]
-    [Required(ErrorMessage = "Enter a class code."), StringLength(24, ErrorMessage = "{0} must be no more than {1} characters."), RegularExpression(@"[a-zA-Z0-9_-]+", ErrorMessage = "Class code can only contain letters, numbers, hyphens, or underscores.")]
+    [Display(Name = "Mã lớp")]
+    [Required(ErrorMessage = "Nhập mã lớp."), StringLength(24, ErrorMessage = "{0} không được vượt quá {1} ký tự."), RegularExpression(@"[a-zA-Z0-9_-]+", ErrorMessage = "Mã lớp chỉ gồm chữ cái, chữ số, gạch ngang hoặc gạch dưới.")]
     public string Code { get; set; } = "";
-    [Display(Name = "Course")]
-    [Required(ErrorMessage = "Select a course.")]
+    [Display(Name = "Môn học")]
+    [Required(ErrorMessage = "Chọn môn học.")]
     public string CourseCode { get; set; } = "";
-    [Display(Name = "Start date")]
-    [Required(ErrorMessage = "Select a start date."), DataType(DataType.Date)]
+    [Display(Name = "Ngày bắt đầu")]
+    [Required(ErrorMessage = "Chọn ngày bắt đầu."), DataType(DataType.Date)]
     public DateOnly? StartsOn { get; set; }
-    [Display(Name = "End date")]
-    [Required(ErrorMessage = "Select an end date."), DataType(DataType.Date)]
+    [Display(Name = "Ngày kết thúc")]
+    [Required(ErrorMessage = "Chọn ngày kết thúc."), DataType(DataType.Date)]
     public DateOnly? EndsOn { get; set; }
-    [Range(0, 100, ErrorMessage = "Credits must be between 0 and 100.")]
+    [Range(0, 100, ErrorMessage = "Số tín chỉ phải từ 0 đến 100.")]
     public int Credits { get; set; }
-    [Range(1, 1000, ErrorMessage = "Class capacity must be between 1 and 1,000.")]
+    [Range(1, 1000, ErrorMessage = "Sĩ số tối đa phải từ 1 đến 1000.")]
     public int? Capacity { get; set; }
     public bool IsOpen { get; set; } = true;
-    [Display(Name = "Assigned instructors")]
-    [MinLength(1, ErrorMessage = "Select at least one instructor.")]
+    [Display(Name = "Giảng viên phụ trách")]
+    [MinLength(1, ErrorMessage = "Chọn ít nhất một giảng viên.")]
     public int[] TeacherIds { get; set; } = [];
 }
 
 public sealed class MeetingForm
 {
-    [Display(Name = "Day"), Range(1, 7, ErrorMessage = "Select a valid day of the week.")] public int Day { get; set; }
-    [Display(Name = "Time slot"), Range(1, 8, ErrorMessage = "Select a time slot from 1 to 8.")] public int Slot { get; set; }
-    [Display(Name = "Classroom"), Required(ErrorMessage = "Enter a room."), StringLength(40, ErrorMessage = "{0} must be no more than {1} characters.")] public string Room { get; set; } = "";
+    [Display(Name = "Thứ"), Range(1, 7, ErrorMessage = "Chọn ngày trong tuần hợp lệ.")] public int Day { get; set; }
+    [Display(Name = "Ca học"), Range(1, 8, ErrorMessage = "Chọn ca học từ 1 đến 8.")] public int Slot { get; set; }
+    [Display(Name = "Phòng học"), Required(ErrorMessage = "Nhập phòng học."), StringLength(40, ErrorMessage = "{0} không được vượt quá {1} ký tự.")] public string Room { get; set; } = "";
 }
 
 public sealed class GradeForm
 {
-    [Display(Name = "Student ID"), Required(ErrorMessage = "Select a student."), StringLength(24, ErrorMessage = "{0} must be no more than {1} characters.")] public string StudentCode { get; set; } = "";
-    [Display(Name = "Midterm grade"), Range(typeof(decimal), "0", "10", ErrorMessage = "Enter a grade between 0 and 10.")] public decimal? Midterm { get; set; }
-    [Display(Name = "Final exam grade"), Range(typeof(decimal), "0", "10", ErrorMessage = "Enter a grade between 0 and 10.")] public decimal? FinalExam { get; set; }
+    [Display(Name = "Mã sinh viên"), Required(ErrorMessage = "Chọn sinh viên."), StringLength(24, ErrorMessage = "{0} không được vượt quá {1} ký tự.")] public string StudentCode { get; set; } = "";
+    [Display(Name = "Điểm giữa kỳ"), Range(typeof(decimal), "0", "10", ErrorMessage = "Nhập điểm trong khoảng từ 0 đến 10.")] public decimal? Midterm { get; set; }
+    [Display(Name = "Điểm cuối kỳ"), Range(typeof(decimal), "0", "10", ErrorMessage = "Nhập điểm trong khoảng từ 0 đến 10.")] public decimal? FinalExam { get; set; }
     public bool Publish { get; set; }
 }
 

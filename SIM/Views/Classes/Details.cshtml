@@ -6,33 +6,33 @@
     var admin = User.IsInRole(UserRoles.Admin);
     var classroom = Model.Section;
     var canManage = admin && classroom.ArchivedAt is null;
-    string[] days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+    string[] days = ["Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy", "Chủ Nhật"];
 }
 <div class="page-heading">
-    <div><h1>@classroom.Code <span class="pill">@(classroom.ArchivedAt.HasValue ? "Archived" : classroom.IsOpen ? "Open" : "Closed")</span></h1>
+    <div><h1>@classroom.Code <span class="pill">@(classroom.ArchivedAt.HasValue ? "Đã lưu trữ" : classroom.IsOpen ? "Đang mở" : "Đã đóng")</span></h1>
         <p class="muted">@classroom.CourseName · @PortalText.Program(Model.Program) · @classroom.StartsOn.ToString("dd/MM/yyyy") – @classroom.EndsOn.ToString("dd/MM/yyyy")</p></div>
     <div class="d-flex flex-wrap gap-2">
-        <a class="btn btn-outline-secondary" asp-action="Index">Classes</a>
+        <a class="btn btn-outline-secondary" asp-action="Index">Lớp học</a>
         @if (canManage)
         {
-            <a class="btn btn-primary" asp-action="Edit" asp-route-id="@classroom.Id">Edit Class</a>
-            <a class="btn btn-outline-danger" asp-action="Delete" asp-route-id="@classroom.Id">Delete Class</a>
+            <a class="btn btn-primary" asp-action="Edit" asp-route-id="@classroom.Id">Sửa lớp học</a>
+            <a class="btn btn-outline-danger" asp-action="Delete" asp-route-id="@classroom.Id">Xóa lớp</a>
         }
         @if (!admin)
         {
-            <a class="btn btn-outline-secondary" asp-controller="Teacher" asp-action="Grades" asp-route-id="@classroom.Id" asp-route-history="true">Grade History</a>
+            <a class="btn btn-outline-secondary" asp-controller="Teacher" asp-action="Grades" asp-route-id="@classroom.Id" asp-route-history="true">Lịch sử chốt điểm</a>
         }
     </div>
 </div>
 <div class="card mb-4">
-    <div class="card-header"><h2 class="mb-0">Instructors and Schedule</h2></div>
+    <div class="card-header"><h2 class="mb-0">Giảng viên và lịch học</h2></div>
     <div class="card-body">
-        <p><strong>Instructor</strong> @(Model.TeacherNames.Count == 0 ? "Unassigned" : string.Join(", ", Model.TeacherNames))</p>
-        @if (Model.Meetings.Count == 0) { <p class="muted">No weekly sessions are scheduled.</p> }
+        <p><strong>Giảng viên</strong> @(Model.TeacherNames.Count == 0 ? "Chưa phân công" : string.Join(", ", Model.TeacherNames))</p>
+        @if (Model.Meetings.Count == 0) { <p class="muted">Chưa có lịch học hằng tuần.</p> }
         else
         {
             <div class="table-responsive mb-3"><table class="table">
-                <thead><tr><th scope="col">Day</th><th scope="col">Slot</th><th scope="col">Room</th>@if (canManage) { <th scope="col">Actions</th> }</tr></thead>
+                <thead><tr><th scope="col">Thứ</th><th scope="col">Ca</th><th scope="col">Phòng</th>@if (canManage) { <th scope="col">Thao tác</th> }</tr></thead>
                 <tbody>
                 @foreach (var item in Model.Meetings)
                 {
@@ -42,7 +42,7 @@
                         <td><form asp-action="RemoveMeeting" asp-route-id="@classroom.Id" method="post">
                             <input type="hidden" name="day" value="@item.Day" />
                             <input type="hidden" name="slot" value="@item.Slot" />
-                            <button class="btn btn-outline-danger btn-sm" type="submit">Remove Session</button>
+                            <button class="btn btn-outline-danger btn-sm" type="submit">Xóa buổi học</button>
                         </form></td>
                     }
                     </tr>
@@ -53,50 +53,50 @@
         @if (canManage)
         {
             <form asp-action="AddMeeting" asp-route-id="@classroom.Id" method="post" class="row align-items-end">
-                <div class="col-md-4"><label class="form-label" for="Day">Day</label><select class="form-select" id="Day" name="Day" required>
+                <div class="col-md-4"><label class="form-label" for="Day">Thứ</label><select class="form-select" id="Day" name="Day" required>
                     @for (var i = 0; i < days.Length; i++) { <option value="@(i + 1)">@days[i]</option> }
                 </select></div>
-                <div class="col-md-4"><label class="form-label" for="Slot">Time slot</label><select class="form-select" id="Slot" name="Slot" required>
-                    @for (var i = 1; i <= 8; i++) { <option value="@i">Slot @i</option> }
+                <div class="col-md-4"><label class="form-label" for="Slot">Ca</label><select class="form-select" id="Slot" name="Slot" required>
+                    @for (var i = 1; i <= 8; i++) { <option value="@i">Ca @i</option> }
                 </select></div>
-                <div class="col-md-4"><label class="form-label" for="Room">Room</label><input class="form-control" id="Room" name="Room" required maxlength="40" /></div>
-                <div><button class="btn btn-outline-primary" type="submit">Add Weekly Session</button></div>
+                <div class="col-md-4"><label class="form-label" for="Room">Phòng</label><input class="form-control" id="Room" name="Room" required maxlength="40" /></div>
+                <div><button class="btn btn-outline-primary" type="submit">Thêm buổi học hằng tuần</button></div>
             </form>
         }
     </div>
 </div>
 <div class="card">
-    <div class="card-header"><h2 class="mb-0">@(admin ? "Class Roster" : "Gradebook")</h2></div>
+    <div class="card-header"><h2 class="mb-0">@(admin ? "Danh sách lớp" : "Bảng điểm")</h2></div>
     <div class="card-body">
         @if (canManage && Model.Candidates.Count > 0)
         {
             <form asp-action="Enroll" asp-route-id="@classroom.Id" method="post" class="row align-items-end mb-3">
-                <div class="col-md-8"><label class="form-label" for="studentCode">Select a student</label>
+                <div class="col-md-8"><label class="form-label" for="studentCode">Chọn sinh viên</label>
                     <select class="form-select" id="studentCode" name="studentCode" required>
-                        <option value="">Select a student</option>
+                        <option value="">Chọn sinh viên</option>
                         @foreach (var candidate in Model.Candidates) { <option value="@candidate.Code">@candidate.Code · @candidate.FullName</option> }
                     </select>
                 </div>
-                <div class="col-md-4"><button class="btn btn-primary" type="submit">Assign Student</button></div>
+                <div class="col-md-4"><button class="btn btn-primary" type="submit">Xếp sinh viên vào lớp</button></div>
             </form>
         }
         else if (canManage)
         {
-            <p class="muted">There are no students available to assign to this class.</p>
+            <p class="muted">Hiện không có sinh viên đủ điều kiện để xếp vào lớp này.</p>
         }
         @if (!admin)
         {
-            <p class="muted">Grades are out of 10. The overall grade is 40% midterm and 60% final exam. Enter both grades before publishing.</p>
+            <p class="muted">Điểm tính theo thang 10. Điểm tổng kết gồm 40% giữa kỳ và 60% cuối kỳ. Cần nhập đủ hai điểm trước khi công bố.</p>
         }
         @if (Model.Roster.Count == 0)
         {
-            <p class="muted">@(admin ? "There are no students in this class." : "There are no students in this class awaiting grades.")</p>
+            <p class="muted">@(admin ? "Chưa có sinh viên nào trong lớp này." : "Lớp này chưa có sinh viên cần chấm điểm.")</p>
         }
         else
         {
             <div class="table-responsive"><table class="table">
-                <thead><tr><th scope="col">Student</th><th scope="col">Status</th><th scope="col">Overall grade</th>
-                    @if (!admin) { <th scope="col">Enter and publish grades</th> }
+                <thead><tr><th scope="col">Sinh viên</th><th scope="col">Trạng thái</th><th scope="col">Điểm tổng kết</th>
+                    @if (!admin) { <th scope="col">Nhập và công bố điểm</th> }
                 </tr></thead>
                 <tbody>
                 @foreach (var row in Model.Roster)
@@ -109,12 +109,12 @@
                         {
                             <td><form asp-action="SaveGrade" asp-route-id="@classroom.Id" method="post" class="grade-form">
                                 <input type="hidden" name="StudentCode" value="@row.StudentCode" />
-                                <label>Midterm grade<input class="form-control" type="number" name="Midterm" min="0" max="10" step="0.01" value="@row.Midterm?.ToString(CultureInfo.InvariantCulture)" /></label>
-                                <label>Final exam grade<input class="form-control" type="number" name="FinalExam" min="0" max="10" step="0.01" value="@row.FinalExam?.ToString(CultureInfo.InvariantCulture)" /></label>
-                                <button class="btn btn-outline-secondary btn-sm" type="submit" name="Publish" value="false">Save Grades</button>
+                                <label>Điểm giữa kỳ<input class="form-control" type="number" name="Midterm" min="0" max="10" step="0.01" value="@row.Midterm?.ToString(CultureInfo.InvariantCulture)" /></label>
+                                <label>Điểm cuối kỳ<input class="form-control" type="number" name="FinalExam" min="0" max="10" step="0.01" value="@row.FinalExam?.ToString(CultureInfo.InvariantCulture)" /></label>
+                                <button class="btn btn-outline-secondary btn-sm" type="submit" name="Publish" value="false">Lưu điểm</button>
                                 @if (row.Status == "In progress")
                                 {
-                                    <button class="btn btn-primary btn-sm" type="submit" name="Publish" value="true">Publish</button>
+                                    <button class="btn btn-primary btn-sm" type="submit" name="Publish" value="true">Công bố</button>
                                 }
                             </form></td>
                         }

@@ -20,7 +20,7 @@ public sealed class ClassRequestsController(RegistrationRequests requests) : Con
     {
         if (decision is not ("approve" or "reject")) return BadRequest();
         var error = requests.Decide(id, decision == "approve", reason);
-        TempData[error is null ? "Success" : "Error"] = error ?? "The student has been notified of the decision.";
+        TempData[error is null ? "Success" : "Error"] = error ?? "Đã gửi kết quả duyệt cho sinh viên.";
         return directory ? RedirectToAction("Index", "Classes") : RedirectToAction(nameof(Index));
     }
 }

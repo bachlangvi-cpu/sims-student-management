@@ -10,7 +10,7 @@ namespace SIM.Services;
 /// <summary>Adds a self-contained demonstration set. Existing accounts, courses and results are never overwritten.</summary>
 public sealed class PortalSamples(SimsDbContext db, AcademicClock clock)
 {
-    private const string Program = "Software Engineering (Sample)";
+    private const string Program = "Công nghệ phần mềm (mẫu)";
     private const string Teacher = "sims_mau_gv";
     private const string Student = "sims_mau_sv";
     private const string Applicant = "sims_mau_sv2";
@@ -18,7 +18,7 @@ public sealed class PortalSamples(SimsDbContext db, AcademicClock clock)
     public string? Create(string password)
     {
         if (string.IsNullOrWhiteSpace(password) || password.Length is < 5 or > 72)
-            return "The sample password must be between 5 and 72 characters.";
+            return "Mật khẩu mẫu phải có từ 5 đến 72 ký tự.";
 
         using var transaction = TrainingTransactions.BeginWrite(db);
         if (db.Users.Any(u => u.Uername == Teacher || u.Uername == Student || u.Uername == Applicant ||
@@ -27,11 +27,11 @@ public sealed class PortalSamples(SimsDbContext db, AcademicClock clock)
             db.Courses.Any(c => c.Code == "MAU-LT" || c.Code == "MAU-CSDL" || c.Code == "MAU-MMT" || c.Code == "MAU-GT") ||
             db.ClassSections.Any(s => s.Code == "MAU-LT01" || s.Code == "MAU-CSDL01" || s.Code == "MAU-MMT01" ||
                 s.Code == "MAU-MMT-HL" || s.Code == "MAU-GT01"))
-            return "Sample records already exist or their IDs are in use.";
+            return "Bộ dữ liệu mẫu đã tồn tại hoặc trùng mã. Không có bản ghi nào được ghi đè.";
 
-        var teacher = SampleUser(Teacher, "Sample Instructor", UserRoles.Teacher, password);
-        var studentUser = SampleUser(Student, "Sample Student", UserRoles.Student, password);
-        var applicantUser = SampleUser(Applicant, "Sample Applicant", UserRoles.Student, password);
+        var teacher = SampleUser(Teacher, "Giảng viên mẫu", UserRoles.Teacher, password);
+        var studentUser = SampleUser(Student, "Sinh viên mẫu", UserRoles.Student, password);
+        var applicantUser = SampleUser(Applicant, "Sinh viên đăng ký mẫu", UserRoles.Student, password);
         db.Users.AddRange(teacher, studentUser, applicantUser);
         db.SaveChanges();
 
@@ -39,10 +39,10 @@ public sealed class PortalSamples(SimsDbContext db, AcademicClock clock)
         var applicant = Profile("MAU-SV02", applicantUser);
         db.Students.AddRange(student, applicant);
         db.Courses.AddRange(
-            new Course("MAU-LT", "Application Development", Program, null, true),
-            new Course("MAU-CSDL", "Database Design", Program, null, true),
-            new Course("MAU-MMT", "Computer Networks", Program, null, true),
-            new Course("MAU-GT", "Data Structures and Algorithms", Program, null, true));
+            new Course("MAU-LT", "Lập trình ứng dụng", Program, null, true),
+            new Course("MAU-CSDL", "Thiết kế cơ sở dữ liệu", Program, null, true),
+            new Course("MAU-MMT", "Mạng máy tính", Program, null, true),
+            new Course("MAU-GT", "Cấu trúc dữ liệu và giải thuật", Program, null, true));
         var monday = AcademicClock.Monday(clock.Today);
         var programming = Section("MAU-LT01", "MAU-LT", monday, 35);
         var database = Section("MAU-CSDL01", "MAU-CSDL", monday, 35);
@@ -64,7 +64,7 @@ public sealed class PortalSamples(SimsDbContext db, AcademicClock clock)
                 Midterm = 4m, OverallMark = 4.2m, PublishedAt = clock.Now },
             new ClassEnrollment { SectionId = programming.Id, StudentCode = applicant.Code, AttendancePercent = 100 });
         db.ClassRequests.Add(new ClassRequest { SectionId = database.Id, StudentCode = applicant.Code,
-            IsRetake = false, RegistrationReason = "Taking an extra course for credit this term", SubmittedAt = clock.Now });
+            IsRetake = false, RegistrationReason = "Đăng ký học bổ sung tín chỉ kỳ này", SubmittedAt = clock.Now });
         db.SaveChanges();
         var attendance = new List<ClassAttendance>();
         if (monday.AddDays(2) <= clock.Today)

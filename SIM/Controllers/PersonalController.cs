@@ -22,7 +22,7 @@ public sealed class PersonalController(PortalProfiles profiles) : Controller
         if (UserId is not int id || profiles.Load(id) is not { } profile) return Forbid();
         if (!ModelState.IsValid) return View(profile with { Form = form });
         if (!profiles.Save(id, form)) return Forbid();
-        TempData["Success"] = "Contact information saved.";
+        TempData["Success"] = "Đã lưu thông tin liên hệ.";
         return RedirectToAction(nameof(Index));
     }
 }

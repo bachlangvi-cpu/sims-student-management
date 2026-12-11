@@ -4,20 +4,20 @@
         <input type="hidden" name="returnToDirectory" value="true" />
         <input type="hidden" name="id" id="enrollment-class" />
         <header class="enrollment-dialog-header">
-            <h2 id="enrollment-title">Assign Student to Class</h2>
-            <button class="enrollment-dismiss" type="button" data-close-enrollment aria-label="Close dialog">×</button>
+            <h2 id="enrollment-title">Gán sinh viên vào lớp</h2>
+            <button class="enrollment-dismiss" type="button" data-close-enrollment aria-label="Đóng hộp thoại">×</button>
         </header>
         <div class="enrollment-dialog-fields">
             <p class="muted" id="enrollment-class-name"></p>
-            <label for="enrollment-student" class="form-label">Select a student</label>
+            <label for="enrollment-student" class="form-label">Chọn sinh viên</label>
             <select id="enrollment-student" name="studentCode" class="form-select" required autofocus aria-describedby="enrollment-status">
-                <option value="">Select a student</option>
+                <option value="">Chọn sinh viên</option>
             </select>
             <p id="enrollment-status" class="muted" role="status"></p>
         </div>
         <footer class="enrollment-dialog-actions">
-            <button class="btn btn-outline-secondary" type="button" data-close-enrollment>Close</button>
-            <button class="btn btn-primary" type="submit" disabled>Confirm Assignment</button>
+            <button class="btn btn-outline-secondary" type="button" data-close-enrollment>Đóng</button>
+            <button class="btn btn-primary" type="submit" disabled>Xác nhận gán lớp</button>
         </footer>
     </form>
 </dialog>

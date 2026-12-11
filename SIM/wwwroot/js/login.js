@@ -4,7 +4,7 @@ passwordToggle.hidden = false;
 passwordToggle.addEventListener("click", () => {
     const showPassword = passwordInput.type === "password";
     passwordInput.type = showPassword ? "text" : "password";
-    const action = showPassword ? "Hide" : "Show";
+    const action = showPassword ? "Ẩn" : "Hiện";
     passwordToggle.textContent = action;
-    passwordToggle.setAttribute("aria-label", action + " password");
+    passwordToggle.setAttribute("aria-label", action + " mật khẩu");
 });

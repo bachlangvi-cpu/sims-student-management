@@ -2,16 +2,16 @@
 @inject PortalQueries Portal
 @{
     Layout = "_LayoutSIM";
-    ViewData["Title"] = "My Courses & Results";
-    ViewData["Subtitle"] = "Track current courses and view published grades";
+    ViewData["Title"] = "Góc học tập & Kết quả";
+    ViewData["Subtitle"] = "Theo dõi tiến độ môn đang học và bảng điểm các môn đã hoàn thành";
     var cards = ((IReadOnlyList<ClassCard>?)ViewData["ClassCards"] ?? []).ToDictionary(c => c.Section.Id);
     var finished = Model.Results.Where(r => r.Overall.HasValue).Select(r => r.Overall!.Value).ToList();
     var average = finished.Count == 0 ? "—" : finished.Average().ToString("0.00");
 }
-<section class="portal-stats results-stats" aria-label="Academic Summary">
-    <article class="stat-card"><p>Average Grade for Completed Courses</p><strong class="blue-text">@average</strong><small>Based on finalized grades</small></article>
-    <article class="stat-card"><p>Courses in Progress</p><strong>@Model.Results.Count(r => r.Status == "In progress")</strong><small>Grades are published after the course is completed</small></article>
-    <article class="stat-card"><p>Courses to Retake</p><strong class="danger-text">@Model.Results.Count(r => r.NeedsRetake)</strong><a asp-action="Register">Request a Retake</a></article>
+<section class="portal-stats results-stats" aria-label="Tổng hợp học tập">
+    <article class="stat-card"><p>Điểm TB các môn đã hoàn thành</p><strong class="blue-text">@average</strong><small>Chỉ tính trên các môn đã chốt điểm</small></article>
+    <article class="stat-card"><p>Môn đang theo học</p><strong>@Model.Results.Count(r => r.Status == "In progress") môn</strong><small>Điểm sẽ công bố sau khi kết thúc học phần</small></article>
+    <article class="stat-card"><p>Môn trượt cần học lại</p><strong class="danger-text">@Model.Results.Count(r => r.NeedsRetake) môn</strong><a asp-action="Register">Đăng ký học lại ngay</a></article>
 </section>
 <div class="classes-grid teacher-grid">
     @foreach (var item in Model.Results)
@@ -20,32 +20,32 @@
         <article class="card class-card">
             <div class="card-meta"><span class="pill">@item.SectionCode</span><span data-state="@item.Status" class="pill">@PortalText.Status(item.Status)</span></div>
             <h2>@item.CourseName</h2>
-            @if (card is not null) { <p><span>Instructors:</span> <strong>@card.Teachers</strong></p><p><span>Schedule and rooms:</span> @Portal.ScheduleLabel(card)</p> }
+            @if (card is not null) { <p><span>Giảng viên:</span> <strong>@card.Teachers</strong></p><p><span>Lịch &amp; Phòng:</span> @Portal.ScheduleLabel(card)</p> }
             @if (item.Status == "Upcoming" && item.StudyFrom is DateOnly starts)
             {
-                <p class="muted">You can start the retake on @starts.ToString("dd/MM/yyyy").</p>
+                <p class="muted">Được phép học lại từ @starts.ToString("dd/MM/yyyy").</p>
             }
             else if (item.Status == "Archived")
             {
-                <p class="muted">This class has been archived.</p>
+                <p class="muted">Lớp đã được lưu trữ.</p>
             }
             else if (item.Status == "In progress")
             {
-                <div class="result-marks"><div><small>Current attendance</small><strong>@(item.Attendance is int p ? $"{p}%" : "—")</strong></div>
-                    <div class="align-right"><small>Grades</small><em>Pending publication</em></div></div>
+                <div class="result-marks"><div><small>Tỷ lệ chuyên cần hiện tại</small><strong>@(item.Attendance is int p ? $"{p}%" : "—")</strong></div>
+                    <div class="align-right"><small>Bảng điểm thành phần</small><em>Chưa công bố (Đang trong quá trình học)</em></div></div>
             }
             else
             {
-                <div class="result-marks"><div><small>Attendance</small><strong>@(item.Attendance is int p ? $"{p}%" : "—")</strong></div>
-                    <div><small>Midterm</small><strong>@(item.Midterm?.ToString("0.00") ?? "—")</strong></div>
-                    <div><small>Overall</small><strong>@(item.Overall?.ToString("0.00") ?? "—")</strong></div></div>
+                <div class="result-marks"><div><small>Chuyên cần</small><strong>@(item.Attendance is int p ? $"{p}%" : "—")</strong></div>
+                    <div><small>Giữa kỳ</small><strong>@(item.Midterm?.ToString("0.00") ?? "—")</strong></div>
+                    <div><small>Tổng kết</small><strong>@(item.Overall?.ToString("0.00") ?? "—")</strong></div></div>
                 @if (item.RetakeFrom is DateOnly earliest)
                 {
-                    <p class="muted">The earliest retake week starts on @earliest.ToString("dd/MM/yyyy").</p>
-                    <a class="btn btn-outline-danger class-action" asp-action="Register" asp-route-course="@item.CourseCode" asp-fragment="available">Request a Retake for This Course</a>
+                    <p class="muted">Tuần học lại sớm nhất bắt đầu ngày @earliest.ToString("dd/MM/yyyy").</p>
+                    <a class="btn btn-outline-danger class-action" asp-action="Register" asp-route-course="@item.CourseCode" asp-fragment="available">Đăng ký học lại môn này</a>
                 }
             }
         </article>
     }
 </div>
-@if (Model.Results.Count == 0) { <div class="card panel"><p class="muted">There are no class results yet.</p></div> }
+@if (Model.Results.Count == 0) { <div class="card panel"><p class="muted">Chưa có kết quả theo lớp.</p></div> }

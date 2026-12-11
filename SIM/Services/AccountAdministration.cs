@@ -25,16 +25,16 @@ public sealed class AccountAdministration(SimsDbContext db, AcademicClock clock)
     public string? Create(AccountForm form)
     {
         var role = UserRoles.Normalize(form.Role);
-        if (role is null) return "Select a valid role.";
+        if (role is null) return "Hãy chọn vai trò hợp lệ.";
         var username = form.Username.Trim();
         var email = form.Email.Trim();
 
         using var transaction = TrainingTransactions.BeginWrite(db);
         if (db.Users.Any(u => u.Uername == username || u.Email == email))
-            return "This username or email is already in use.";
+            return "Tên đăng nhập hoặc email đã được sử dụng.";
         var studentCode = role == UserRoles.Student ? form.StudentCode?.Trim().ToUpperInvariant() : null;
         if (!string.IsNullOrEmpty(studentCode) && db.Students.Any(s => s.Code == studentCode))
-            return "This student ID is already in use.";
+            return "Mã sinh viên đã được sử dụng.";
         var account = new User { Uername = username, Email = email, Role = role, Passwork = form.Password,
             Status = 1, CretedAt = clock.Now.UtcDateTime, DisplayName = form.FullName?.Trim(),
             Phone = form.Phone?.Trim(), Address = form.Address?.Trim() };
@@ -82,21 +82,21 @@ public sealed class AccountAdministration(SimsDbContext db, AcademicClock clock)
 
     public string? ChangeAccess(int id, int currentAdmin, string? requestedRole, bool? active)
     {
-        if (id == currentAdmin) return "You cannot change the role or lock the account you are signed in to.";
-        if (requestedRole is null && active is null) return "There are no changes to save.";
+        if (id == currentAdmin) return "Bạn không thể đổi quyền hoặc khóa tài khoản đang đăng nhập.";
+        if (requestedRole is null && active is null) return "Không có thay đổi cần lưu.";
         var newRole = UserRoles.Normalize(requestedRole);
-        if (requestedRole is not null && newRole is null) return "Invalid role.";
+        if (requestedRole is not null && newRole is null) return "Vai trò không hợp lệ.";
 
         using var transaction = TrainingTransactions.BeginWrite(db);
         var account = db.Users.Find(id);
-        if (account is null) return "Account not found.";
+        if (account is null) return "Không tìm thấy tài khoản.";
         var currentRole = UserRoles.Normalize(account.Role);
         if (newRole is not null && newRole != currentRole)
         {
             if (currentRole == UserRoles.Teacher)
             {
                 if (db.ClassTeachers.Any(t => t.TeacherId == id))
-                    return "This account is still linked to an assigned class.";
+                    return "Tài khoản này vẫn gắn với hồ sơ lớp đã được phân công.";
                 ClearLegacyCourseTeacher(id);
             }
             if (currentRole == UserRoles.Student)
@@ -107,7 +107,7 @@ public sealed class AccountAdministration(SimsDbContext db, AcademicClock clock)
         if (active is bool enabled)
         {
             if (enabled && db.Students.Any(s => s.UserId == id && s.Lifecycle != StudentLifecycle.Active))
-                return "Reactivate the student profile before unlocking the account.";
+                return "Hãy kích hoạt lại hồ sơ sinh viên trước khi mở khóa tài khoản.";
             account.Status = enabled ? (byte)1 : (byte)0;
         }
         if (newRole == UserRoles.Student && currentRole != UserRoles.Student &&
@@ -121,17 +121,17 @@ public sealed class AccountAdministration(SimsDbContext db, AcademicClock clock)
 
     public string? Delete(int id, int currentAdmin)
     {
-        if (id == currentAdmin) return "You cannot delete the account you are signed in to.";
+        if (id == currentAdmin) return "Bạn không thể xóa tài khoản đang đăng nhập.";
 
         using var transaction = TrainingTransactions.BeginWrite(db);
         var account = db.Users.Find(id);
-        if (account is null) return "Account not found.";
+        if (account is null) return "Không tìm thấy tài khoản.";
         if (UserRoles.Normalize(account.Role) == UserRoles.Admin && account.Status == 1 &&
             !db.Users.Any(u => u.Id != id && u.Status == 1 && u.Role.Trim().ToUpper() == "ADMIN"))
-            return "At least one administrator account must remain active.";
+            return "Hệ thống cần ít nhất một quản trị viên đang hoạt động.";
 
         if (db.ClassTeachers.Any(t => t.TeacherId == id))
-            return "This account is still linked to an assigned class.";
+            return "Tài khoản này vẫn gắn với hồ sơ lớp đã được phân công.";
 
         ClearLegacyCourseTeacher(id);
         // Student contact and academic history remain on the student profile.
@@ -146,13 +146,34 @@ public sealed class AccountAdministration(SimsDbContext db, AcademicClock clock)
     private void ClearLegacyCourseTeacher(int id) => db.Courses.Where(c => c.TeacherId == id)
         .ExecuteUpdate(update => update.SetProperty(c => c.TeacherId, (int?)null));
 
+    public string? DeleteStudent(string code)
+    {
+        using var transaction = TrainingTransactions.BeginWrite(db);
+        var student = db.Students.AsNoTracking().SingleOrDefault(s => s.Code == code);
+        if (student is null) return "Không tìm thấy hồ sơ sinh viên.";
+
+        // Delete dependent records before the profile and its linked Student account.
+        db.ClassAttendance.Where(a => a.StudentCode == student.Code).ExecuteDelete();
+        db.ClassRequests.Where(r => r.StudentCode == student.Code).ExecuteDelete();
+        db.ClassEnrollments.Where(e => e.StudentCode == student.Code).ExecuteDelete();
+        db.Enrollments.Where(e => e.StudentCode == student.Code).ExecuteDelete();
+        db.Students.Where(s => s.Code == student.Code).ExecuteDelete();
+        if (student.UserId is int id)
+        {
+            db.Users.Where(u => u.Id == id && u.Role.Trim().ToUpper() == "STUDENT").ExecuteDelete();
+        }
+
+        transaction?.Commit();
+        return null;
+    }
+
     public string? ChangeStudentState(string code, string state)
     {
-        if (state is not (StudentLifecycle.Active or StudentLifecycle.OnLeave or StudentLifecycle.Withdrawn or StudentLifecycle.Deleted))
-            return "Invalid student status.";
+        if (state is not (StudentLifecycle.Active or StudentLifecycle.OnLeave or StudentLifecycle.Withdrawn))
+            return "Tình trạng sinh viên không hợp lệ.";
         using var transaction = TrainingTransactions.BeginWrite(db);
         var student = db.Students.AsNoTracking().SingleOrDefault(s => s.Code == code && s.Lifecycle != StudentLifecycle.Deleted);
-        if (student is null) return "Student profile not found.";
+        if (student is null) return "Không tìm thấy hồ sơ sinh viên.";
         var active = state == StudentLifecycle.Active;
         db.Students.Update(student with { IsActive = active, Lifecycle = state, UpdatedAt = clock.Now });
         if (student.UserId is int id && db.Users.Find(id) is { } account)
@@ -165,7 +186,7 @@ public sealed class AccountAdministration(SimsDbContext db, AcademicClock clock)
             foreach (var request in db.ClassRequests.Where(r => r.StudentCode == student.Code && r.Status == RequestStatus.Pending))
             {
                 request.Status = RequestStatus.Rejected;
-                request.Reason = "Only active students can enroll in a class.";
+                request.Reason = "Sinh viên phải đang học để đăng ký lớp.";
                 request.DecidedAt = clock.Now;
             }
         }

@@ -1,11 +1,11 @@
 @model ErrorViewModel
 @{
-    ViewData["Title"] = "Something went wrong";
+    ViewData["Title"] = "Đã xảy ra lỗi";
 }
 
-<h1 class="text-danger">Something went wrong</h1>
-<p>We could not process your request. Please try again.</p>
+<h1 class="text-danger">Đã xảy ra lỗi</h1>
+<p>Không thể xử lý yêu cầu của bạn. Vui lòng thử lại.</p>
 @if (Model.ShowRequestId)
 {
-    <p><strong>Request ID:</strong> <code>@Model.RequestId</code></p>
+    <p><strong>Mã yêu cầu:</strong> <code>@Model.RequestId</code></p>
 }

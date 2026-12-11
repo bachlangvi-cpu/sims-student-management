@@ -16,11 +16,11 @@ public sealed class StudentRegistrationService(SimsDbContext db, AcademicService
         var student = db.Students.SingleOrDefault(s => s.UserId == userId);
         var account = db.Users.SingleOrDefault(u => u.Id == userId);
         if (student is null || account?.Status != 1)
-            return "An active student profile is required.";
+            return "Cần có hồ sơ sinh viên đang hoạt động.";
 
         var email = form.Email.Trim();
         if (db.Users.Any(u => u.Email == email && u.Id != userId))
-            return "This email is already in use.";
+            return "Email đã được sử dụng.";
 
         var now = DateTimeOffset.UtcNow;
         account.Email = email;
@@ -42,7 +42,7 @@ public sealed class StudentRegistrationService(SimsDbContext db, AcademicService
             ? db.Database.BeginTransaction(IsolationLevel.Serializable) : null;
         var existing = edit ? db.Students.AsNoTracking().SingleOrDefault(s => s.Code == profile.Code) : null;
         if (edit && (existing is null || existing.Lifecycle == StudentLifecycle.Deleted))
-            return "Student not found.";
+            return "Không tìm thấy sinh viên.";
 
         var now = DateTimeOffset.UtcNow;
         var program = profile.Program.ToUpperInvariant();
@@ -52,7 +52,7 @@ public sealed class StudentRegistrationService(SimsDbContext db, AcademicService
              join course in db.Courses on section.CourseCode equals course.Code
              where enrollment.StudentCode == profile.Code && course.Program.ToUpper() != program
              select enrollment).Any())
-            return "Resolve incompatible class enrollments before changing the academic program.";
+            return "Không thể đổi chương trình khi sinh viên còn hồ sơ lớp không phù hợp.";
 
         var lifecycle = existing?.Lifecycle ?? StudentLifecycle.Active;
         profile = profile with { Lifecycle = lifecycle, IsActive = profile.IsActive && lifecycle == StudentLifecycle.Active };
@@ -61,24 +61,24 @@ public sealed class StudentRegistrationService(SimsDbContext db, AcademicService
         var newAccount = !string.IsNullOrWhiteSpace(username);
 
         if (!edit && !newAccount && !accountId.HasValue)
-            return "Select an existing student account or enter a new username and password.";
+            return "Chọn tài khoản sinh viên có sẵn hoặc nhập tên đăng nhập và mật khẩu mới.";
 
         if (existing?.UserId is int existingId && accountId != existingId)
-            return "This profile is already linked to an account.";
+            return "Hồ sơ này đã có tài khoản liên kết.";
 
         if (accountId.HasValue && (account is null || UserRoles.Normalize(account.Role) != UserRoles.Student))
-            return "Select a student account.";
+            return "Hãy chọn tài khoản sinh viên.";
 
         if (newAccount)
         {
             if (accountId.HasValue)
-                return "Select an existing account or enter a new username.";
+                return "Chọn tài khoản có sẵn hoặc nhập tên đăng nhập mới.";
             if (string.IsNullOrWhiteSpace(demoPassword))
-                return "Enter a password for the new demo account.";
+                return "Nhập mật khẩu cho tài khoản thử nghiệm mới.";
 
             var login = username!.Trim();
             if (db.Users.Any(user => user.Uername == login))
-                return "This username is already in use.";
+                return "Tên đăng nhập đã được sử dụng.";
 
             account = new User { Uername = login, Passwork = demoPassword, Role = UserRoles.Student,
                 CretedAt = now.UtcDateTime };
@@ -88,7 +88,7 @@ public sealed class StudentRegistrationService(SimsDbContext db, AcademicService
         if (account is not null)
         {
             if (profile.Email.Length > 50 || db.Users.Any(user => user.Email == profile.Email && user.Id != account.Id))
-                return "Use an email address that is available and no more than 50 characters long.";
+                return "Dùng email chưa được đăng ký và không quá 50 ký tự.";
 
             account.Email = profile.Email;
             account.Phone = string.IsNullOrEmpty(profile.Phone) ? null : profile.Phone;

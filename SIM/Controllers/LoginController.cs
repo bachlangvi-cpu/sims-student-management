@@ -30,7 +30,7 @@ public sealed class LoginController(IUserService userService) : Controller
         var role = UserRoles.Normalize(user?.Role);
         if (user is null || role is null)
         {
-            ViewData["InvalidAccount"] = "Check your username and password. If you still cannot sign in, contact your administrator.";
+            ViewData["InvalidAccount"] = "Tên đăng nhập, mật khẩu hoặc trạng thái tài khoản không hợp lệ.";
             return View(model);
         }
 

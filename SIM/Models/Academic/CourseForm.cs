@@ -4,22 +4,22 @@ namespace SIM.Models.Academic;
 
 public sealed class CourseForm
 {
-    [Display(Name = "Course code")]
-    [Required(ErrorMessage = "Enter a course code.")]
-    [RegularExpression(@"[a-zA-Z0-9_-]{1,24}", ErrorMessage = "Use up to 24 letters, numbers, hyphens, or underscores.")]
+    [Display(Name = "Mã môn học")]
+    [Required(ErrorMessage = "Nhập mã môn học.")]
+    [RegularExpression(@"[a-zA-Z0-9_-]{1,24}", ErrorMessage = "Dùng tối đa 24 chữ cái, chữ số, dấu gạch ngang hoặc gạch dưới.")]
     public string Code { get; set; } = "";
 
-    [Display(Name = "Course name")]
-    [Required(ErrorMessage = "Enter a course name.")]
-    [StringLength(120, ErrorMessage = "{0} must be no more than {1} characters.")]
+    [Display(Name = "Tên môn học")]
+    [Required(ErrorMessage = "Nhập tên môn học.")]
+    [StringLength(120, ErrorMessage = "{0} không được vượt quá {1} ký tự.")]
     public string Name { get; set; } = "";
 
-    [Display(Name = "Academic program")]
-    [Required(ErrorMessage = "Enter an academic program.")]
-    [StringLength(100, ErrorMessage = "{0} must be no more than {1} characters.")]
+    [Display(Name = "Chương trình đào tạo")]
+    [Required(ErrorMessage = "Nhập chương trình đào tạo.")]
+    [StringLength(100, ErrorMessage = "{0} không được vượt quá {1} ký tự.")]
     public string Program { get; set; } = "";
 
-    [Display(Name = "Open for enrollment")]
+    [Display(Name = "Đang mở đăng ký")]
     public bool IsOpen { get; set; } = true;
 
     public Course ToCourse() => new(Code.Trim().ToUpperInvariant(), Name.Trim(), Program.Trim(), null, IsOpen);

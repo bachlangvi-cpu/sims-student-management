@@ -11,11 +11,11 @@ public sealed class EnrollmentsController(AcademicService academics) : Controlle
 {
     [HttpPost]
     public IActionResult Create(string? studentCode, string? courseCode) =>
-        Update(studentCode, courseCode, academics.Enroll, "Student enrolled in the course.");
+        Update(studentCode, courseCode, academics.Enroll, "Đã xếp sinh viên vào môn học.");
 
     [HttpPost]
     public IActionResult Remove(string? studentCode, string? courseCode) =>
-        Update(studentCode, courseCode, academics.Unenroll, "Student removed from the course.");
+        Update(studentCode, courseCode, academics.Unenroll, "Đã gỡ sinh viên khỏi môn học.");
 
     private IActionResult Update(string? studentCode, string? courseCode,
         Func<string, string, string?> operation, string success)

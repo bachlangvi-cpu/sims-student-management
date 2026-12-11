@@ -1,16 +1,16 @@
 @{
     Layout = "_LayoutSIM";
-    ViewData["Title"] = "Set Up Sample Data";
-    ViewData["Subtitle"] = "Create a separate set of records to preview schedules, grades, and enrollment requests";
+    ViewData["Title"] = "Khôi phục dữ liệu mẫu";
+    ViewData["Subtitle"] = "Tạo một bộ dữ liệu riêng để xem trước lịch học, điểm và yêu cầu duyệt";
 }
 <section class="card panel profile-panel">
-    <h2>SIMS Sample Data</h2>
-    <p>The sample set uses unique IDs and adds its own accounts, classes, and student profiles.</p>
+    <h2>Dữ liệu minh họa cho SIMS</h2>
+    <p>Bộ mẫu gồm các tài khoản và lớp có mã riêng. Các hồ sơ, tài khoản và lớp hiện tại được giữ nguyên.</p>
     <form asp-action="Index" method="post">
         <div asp-validation-summary="All" class="text-danger"></div>
-        <label for="sample-password" class="form-label">Password for the sample accounts</label>
+        <label for="sample-password" class="form-label">Mật khẩu cho các tài khoản mẫu</label>
         <input class="form-control mb-3" id="sample-password" name="password" type="password" autocomplete="new-password" minlength="5" maxlength="72" required />
-        <label class="choice mb-3"><input type="checkbox" name="confirmed" value="true" required /> Confirm that you want to add sample data to SQL Server.</label>
-        <button class="btn btn-primary" type="submit">Add Sample Data</button>
+        <label class="choice mb-3"><input type="checkbox" name="confirmed" value="true" required /> Xác nhận thêm dữ liệu mẫu vào SQL Server.</label>
+        <button class="btn btn-primary" type="submit">Thêm bộ dữ liệu mẫu</button>
     </form>
 </section>

@@ -1,9 +1,11 @@
+using System.Globalization;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using SIM.Models;
 using SIM.Repositories.Sql;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 using SIM.Interfaces;
 using SIM.Repositories;
@@ -49,17 +51,17 @@ public class Program
         builder.Services.AddControllersWithViews(options =>
         {
             var messages = options.ModelBindingMessageProvider;
-            messages.SetAttemptedValueIsInvalidAccessor((value, field) => $"The value '{value}' is invalid for {field}.");
-            messages.SetNonPropertyAttemptedValueIsInvalidAccessor(value => $"The value '{value}' is invalid.");
-            messages.SetUnknownValueIsInvalidAccessor(field => $"Enter a valid value for {field}.");
-            messages.SetNonPropertyUnknownValueIsInvalidAccessor(() => "Enter a valid value.");
-            messages.SetValueIsInvalidAccessor(value => $"The value '{value}' is invalid.");
-            messages.SetValueMustBeANumberAccessor(field => $"{field} must be a number.");
-            messages.SetNonPropertyValueMustBeANumberAccessor(() => "Enter a number.");
-            messages.SetValueMustNotBeNullAccessor(_ => "Enter a value.");
-            messages.SetMissingBindRequiredValueAccessor(field => $"Enter {field}.");
-            messages.SetMissingKeyOrValueAccessor(() => "A required field is missing.");
-            messages.SetMissingRequestBodyRequiredValueAccessor(() => "The request is missing required data.");
+            messages.SetAttemptedValueIsInvalidAccessor((value, field) => $"Giá trị «{value}» không hợp lệ cho {field}.");
+            messages.SetNonPropertyAttemptedValueIsInvalidAccessor(value => $"Giá trị «{value}» không hợp lệ.");
+            messages.SetUnknownValueIsInvalidAccessor(field => $"Giá trị của {field} không hợp lệ.");
+            messages.SetNonPropertyUnknownValueIsInvalidAccessor(() => "Giá trị không hợp lệ.");
+            messages.SetValueIsInvalidAccessor(value => $"Giá trị «{value}» không hợp lệ.");
+            messages.SetValueMustBeANumberAccessor(field => $"{field} phải là số.");
+            messages.SetNonPropertyValueMustBeANumberAccessor(() => "Giá trị phải là số.");
+            messages.SetValueMustNotBeNullAccessor(_ => "Vui lòng nhập giá trị.");
+            messages.SetMissingBindRequiredValueAccessor(field => $"Vui lòng nhập {field}.");
+            messages.SetMissingKeyOrValueAccessor(() => "Thiếu thông tin bắt buộc.");
+            messages.SetMissingRequestBodyRequiredValueAccessor(() => "Thiếu dữ liệu gửi lên.");
         });
         builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
             .AddCookie(options =>
@@ -114,7 +116,15 @@ public class Program
             app.UseHsts();
         }
 
-        app.UseRequestLocalization("en");
+        app.UseRequestLocalization(new RequestLocalizationOptions
+        {
+            // HTML number fields still post values such as 6.25.
+            DefaultRequestCulture = new RequestCulture("en", "vi-VN"),
+            SupportedCultures = [CultureInfo.GetCultureInfo("en")],
+            SupportedUICultures = [CultureInfo.GetCultureInfo("vi-VN")],
+            RequestCultureProviders = [],
+            ApplyCurrentCultureToResponseHeaders = true,
+        });
         app.UseHttpsRedirection();
         app.UseStaticFiles();
         app.UseRouting();

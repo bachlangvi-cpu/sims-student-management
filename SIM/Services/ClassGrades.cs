@@ -27,8 +27,8 @@ public sealed class ClassGrades(SimsDbContext db, ClassRepository classes, Acade
                     join current in assigned on enrollment.SectionId equals current.Id
                     join student in db.Students on enrollment.StudentCode equals student.Code
                     where (classId == null || current.Id == classId) &&
-                        (history ? enrollment.PublishedAt != null :
-                            enrollment.PublishedAt == null && student.Lifecycle != StudentLifecycle.Deleted)
+                        student.Lifecycle != StudentLifecycle.Deleted &&
+                        (history ? enrollment.PublishedAt != null : enrollment.PublishedAt == null)
                     orderby current.Code, student.FullName
                     select new { Section = current, Grade = enrollment, Name = student.FullName }).ToList();
         if (history) rows = rows.OrderByDescending(row => row.Grade.PublishedAt).ToList();
@@ -40,14 +40,14 @@ public sealed class ClassGrades(SimsDbContext db, ClassRepository classes, Acade
     {
         using var transaction = TrainingTransactions.BeginWrite(db);
         var enrollment = OwnedEnrollment(sectionId, teacherId, form.StudentCode);
-        if (enrollment is null) return "You do not have permission to edit this student's grades.";
-        if (enrollment.PublishedAt is not null) return "These grades have been finalized and moved to Grade History.";
-        if (form.Publish && enrollment.StudyFrom > clock.Today) return "The student is not yet eligible to start the retake.";
+        if (enrollment is null) return "Bạn không có quyền nhập điểm cho sinh viên này.";
+        if (enrollment.PublishedAt is not null) return "Điểm đã chốt và đã chuyển vào lịch sử.";
+        if (form.Publish && enrollment.StudyFrom > clock.Today) return "Chưa đến ngày bắt đầu học lại của sinh viên.";
         if (form.Midterm is < 0 or > 10 || form.FinalExam is < 0 or > 10)
-            return "Grades must be between 0 and 10.";
+            return "Điểm phải nằm trong khoảng từ 0 đến 10.";
         if (form.Publish &&
             (form.Midterm is null || (form.FinalExam is null && enrollment.OverallMark is null)))
-            return "Enter all required grades before publishing the results.";
+            return "Cần nhập đủ điểm trước khi công bố kết quả.";
 
         enrollment.Midterm = Rounded(form.Midterm);
         enrollment.FinalExam = Rounded(form.FinalExam);
@@ -62,13 +62,13 @@ public sealed class ClassGrades(SimsDbContext db, ClassRepository classes, Acade
     {
         using var transaction = TrainingTransactions.BeginWrite(db);
         var enrollment = OwnedEnrollment(sectionId, teacherId, studentCode);
-        if (enrollment is null) return "You do not have permission to edit this student's grades.";
-        if (enrollment.PublishedAt is not null) return "These grades have been finalized and moved to Grade History.";
-        if (published && enrollment.StudyFrom > clock.Today) return "The student is not yet eligible to start the retake.";
+        if (enrollment is null) return "Bạn không có quyền nhập điểm cho sinh viên này.";
+        if (enrollment.PublishedAt is not null) return "Điểm đã chốt và đã chuyển vào lịch sử.";
+        if (published && enrollment.StudyFrom > clock.Today) return "Chưa đến ngày bắt đầu học lại của sinh viên.";
         if (attendance is < 0 or > 100 || midterm is < 0 or > 10 || overallMark is < 0 or > 10)
-            return "Attendance must be between 0% and 100%. Grades must be between 0 and 10.";
+            return "Chuyên cần phải từ 0 đến 100%, điểm phải từ 0 đến 10.";
         if (published && (midterm is null || overallMark is null))
-            return "Enter the midterm and overall grades before finalizing.";
+            return "Nhập điểm giữa kỳ và tổng kết trước khi chốt.";
 
         enrollment.AttendancePercent = attendance;
         enrollment.Midterm = Rounded(midterm);
@@ -86,7 +86,7 @@ public sealed class ClassGrades(SimsDbContext db, ClassRepository classes, Acade
         using var transaction = TrainingTransactions.BeginWrite(db);
         var options = AttendanceFor(sectionId, teacherId, studentCode, date);
         if (options.Message is { } error) return error;
-        if (!options.Slots.Any(s => s.Slot == slot)) return "This time slot is not scheduled for this class on the selected date.";
+        if (!options.Slots.Any(s => s.Slot == slot)) return "Ca này không có trong lịch học của lớp ngày đã chọn.";
 
         var entry = db.ClassAttendance.Find(sectionId, studentCode, date, slot);
         if (entry is null) db.ClassAttendance.Add(new ClassAttendance(sectionId, studentCode, date, slot, present));
@@ -99,19 +99,19 @@ public sealed class ClassGrades(SimsDbContext db, ClassRepository classes, Acade
     public AttendanceOptions AttendanceFor(int sectionId, int teacherId, string studentCode, DateOnly date)
     {
         var enrollment = OwnedEnrollment(sectionId, teacherId, studentCode);
-        if (enrollment is null) return new([], "You do not have permission to record attendance for this student.");
-        if (enrollment.PublishedAt is not null) return new([], "This student's grades for the class have been finalized.");
+        if (enrollment is null) return new([], "Bạn không có quyền điểm danh sinh viên này.");
+        if (enrollment.PublishedAt is not null) return new([], "Sinh viên đã chốt điểm cho lớp này.");
         var section = db.ClassSections.Find(sectionId)!;
-        if (date > clock.Today) return new([], "You can only record attendance for today or an earlier session.");
+        if (date > clock.Today) return new([], "Chỉ điểm danh cho ngày hôm nay hoặc buổi học đã diễn ra.");
         if (date < section.StartsOn || date > section.EndsOn)
-            return new([], "This class has no scheduled sessions on the selected date.");
+            return new([], "Lớp không có lịch học ngày này.");
         if (enrollment.StudyFrom > date)
-            return new([], $"The student can start the retake on {enrollment.StudyFrom:dd/MM/yyyy}.");
+            return new([], $"Sinh viên bắt đầu học lại từ {enrollment.StudyFrom:dd/MM/yyyy}.");
 
         var day = ((int)date.DayOfWeek + 6) % 7 + 1;
         var slots = db.ClassMeetings.Where(m => m.SectionId == sectionId && m.Day == day)
             .OrderBy(m => m.Slot).Select(m => new AttendanceSlot(m.Slot, m.Room)).ToList();
-        return new(slots, slots.Count == 0 ? "This class has no scheduled sessions on the selected date." : null);
+        return new(slots, slots.Count == 0 ? "Lớp không có lịch học ngày này." : null);
     }
 
     private ClassEnrollment? OwnedEnrollment(int sectionId, int teacherId, string studentCode) =>

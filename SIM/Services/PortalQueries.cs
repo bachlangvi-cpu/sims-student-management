@@ -21,7 +21,7 @@ public sealed class PortalQueries(SimsDbContext db, ClassRepository classes, Aca
         {
             var count = PendingCount();
             if (count > 0)
-                notices = [new("Class Enrollment Requests", $"Requests awaiting approval: {count}.")];
+                notices = [new("Yêu cầu đăng ký lớp", $"{count} yêu cầu đang chờ duyệt.")];
         }
         else if (profile is not null)
         {
@@ -31,8 +31,8 @@ public sealed class PortalQueries(SimsDbContext db, ClassRepository classes, Aca
                              orderby request.DecidedAt descending
                              select new { section.Code, section.ArchivedAt, request.Status, request.Reason }).Take(10).ToList();
             notices = decisions.Select(d => new PortalNotice(d.Code, d.Status == RequestStatus.Approved
-                ? d.ArchivedAt.HasValue ? "This class has been archived." : "Your enrollment was approved."
-                : "You cannot enroll in this class. " + PortalText.RequestReason(d.Reason))).ToList();
+                ? d.ArchivedAt.HasValue ? "Lớp đã được lưu trữ." : "Bạn đã được duyệt vào lớp."
+                : "Bạn không thể đăng ký lớp này. " + PortalText.RequestReason(d.Reason))).ToList();
         }
 
         return new(name, account.Email, initials, notices);
@@ -73,7 +73,7 @@ public sealed class PortalQueries(SimsDbContext db, ClassRepository classes, Aca
             string.Join(", ", teachers[s.Id]), meetings[s.Id].ToList())).ToList();
     }
 
-    public string ScheduleLabel(ClassCard card) => card.Meetings.Count == 0 ? "Not scheduled" :
+    public string ScheduleLabel(ClassCard card) => card.Meetings.Count == 0 ? "Chưa xếp lịch" :
         string.Join(" · ", card.Meetings.Select(m =>
-            $"{PortalText.Weekday((DayOfWeek)(m.Day % 7))} • Slot {m.Slot} ({m.Room})"));
+            $"{PortalText.Weekday((DayOfWeek)(m.Day % 7))} • Ca {m.Slot} ({m.Room})"));
 }

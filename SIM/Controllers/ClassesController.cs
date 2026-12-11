@@ -56,7 +56,7 @@ public sealed class ClassesController(ClassCatalog catalog, ClassGrades grades, 
         if (!confirmed) return BadRequest();
         var error = catalog.Remove(id, out var archived);
         TempData[error is null ? "Success" : "Error"] = error ??
-            (archived ? "Class archived. Its academic history is available in the archive." : "Class deleted.");
+            (archived ? "Đã lưu trữ lớp và giữ lịch sử học tập." : "Đã xóa lớp học.");
         return RedirectToAction(nameof(Index));
     }
 
@@ -67,22 +67,22 @@ public sealed class ClassesController(ClassCatalog catalog, ClassGrades grades, 
     [HttpPost]
     [Authorize(Roles = UserRoles.Admin)]
     public IActionResult AddMeeting(int id, MeetingForm form) => Complete(id,
-        ModelState.IsValid ? catalog.AddMeeting(id, form) : "Select a valid day and time slot, and enter a room.",
-        "Class session added.");
+        ModelState.IsValid ? catalog.AddMeeting(id, form) : "Chọn ngày, ca học và nhập phòng học hợp lệ.",
+        "Đã thêm buổi học.");
 
     [HttpPost]
     [Authorize(Roles = UserRoles.Admin)]
     public IActionResult RemoveMeeting(int id, int day, int slot) => Complete(id,
-        catalog.RemoveMeeting(id, day, slot), "Class session removed.");
+        catalog.RemoveMeeting(id, day, slot), "Đã xóa buổi học.");
 
     [HttpPost]
     [Authorize(Roles = UserRoles.Admin)]
     public IActionResult Enroll(int id, string? studentCode, bool returnToDirectory = false)
     {
-        var error = id <= 0 ? "Select a class."
-            : string.IsNullOrWhiteSpace(studentCode) ? "Select a student."
+        var error = id <= 0 ? "Hãy chọn một lớp học."
+            : string.IsNullOrWhiteSpace(studentCode) ? "Hãy chọn một sinh viên."
             : catalog.AddStudent(id, studentCode);
-        const string success = "Student assigned to the class.";
+        const string success = "Đã xếp sinh viên vào lớp.";
         if (!returnToDirectory) return Complete(id, error, success);
 
         TempData[error is null ? "Success" : "Error"] = error ?? success;
@@ -96,7 +96,7 @@ public sealed class ClassesController(ClassCatalog catalog, ClassGrades grades, 
         if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var teacherId))
             return Forbid();
         return Complete(id, ModelState.IsValid ? grades.Save(id, teacherId, form) :
-            "Enter a grade between 0 and 10.", form.Publish ? "Results published." : "Grades saved.");
+            "Nhập điểm hợp lệ từ 0 đến 10.", form.Publish ? "Đã công bố kết quả." : "Đã lưu điểm.");
     }
 
     private int? TeacherFilter() => User.IsInRole(UserRoles.Admin) ? null :
@@ -111,7 +111,7 @@ public sealed class ClassesController(ClassCatalog catalog, ClassGrades grades, 
             ModelState.AddModelError("", error);
             return await Form(form, id);
         }
-        return Complete(sectionId, null, id.HasValue ? "Class updated." : "Class created.");
+        return Complete(sectionId, null, id.HasValue ? "Đã cập nhật lớp học." : "Đã thêm lớp học.");
     }
 
     private async Task<IActionResult> Form(SectionForm form, int? id) =>

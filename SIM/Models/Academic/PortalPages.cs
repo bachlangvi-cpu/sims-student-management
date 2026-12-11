@@ -21,9 +21,9 @@ public sealed record ClassAttendance(int SectionId, string StudentCode, DateOnly
 
 public sealed class PersonalContactForm
 {
-    [Display(Name = "Contact phone number"), StringLength(20, ErrorMessage = "Phone number must be no more than 20 characters.")]
+    [Display(Name = "Số điện thoại liên hệ"), StringLength(20, ErrorMessage = "Số điện thoại không quá 20 ký tự.")]
     public string? Phone { get; set; }
-    [Display(Name = "Current address"), StringLength(50, ErrorMessage = "Address must be no more than 50 characters.")]
+    [Display(Name = "Địa chỉ hiện tại"), StringLength(50, ErrorMessage = "Địa chỉ không quá 50 ký tự.")]
     public string? Address { get; set; }
 }
 

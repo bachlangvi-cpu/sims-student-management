@@ -1,30 +1,30 @@
 @model StudentList
 @{
     Layout = "_LayoutSIM";
-    ViewData["Title"] = "Student Management";
-    ViewData["Subtitle"] = "Register students and manage leave, withdrawal, and removal";
+    ViewData["Title"] = "Quản lý Sinh viên";
+    ViewData["Subtitle"] = "Đăng ký hồ sơ sinh viên mới và quản lý trạng thái Bảo lưu / Nghỉ học / Xóa";
 }
 <div class="card toolbar mb-4">
     <form asp-action="Index" method="get" class="student-search">
-        <input class="form-control" name="search" value="@Model.Search" placeholder="Search by student ID, name, or email…" aria-label="Search by student ID, name, or email" />
-        <select class="form-select" name="program" aria-label="Program">
-            <option value="">All programs</option>
+        <input class="form-control" name="search" value="@Model.Search" placeholder="Tìm theo mã SV, họ tên, email…" aria-label="Tìm theo mã sinh viên, họ tên hoặc email" />
+        <select class="form-select" name="program" aria-label="Chuyên ngành">
+            <option value="">Tất cả chuyên ngành</option>
             @foreach (var p in Model.Programs)
             {
                 <option value="@p" selected="@(string.Equals(p, Model.Program, StringComparison.OrdinalIgnoreCase))">@PortalText.Program(p)</option>
             }
         </select>
-        <button type="submit" class="btn btn-soft">Search</button>
+        <button type="submit" class="btn btn-soft">Tìm</button>
     </form>
-    <div class="d-flex flex-wrap gap-2"><a class="btn btn-outline-secondary" asp-action="ExportCsv">Export CSV</a>
-        <a class="btn btn-primary" asp-action="Create"><span class="portal-icon icon-user"></span>Register New Student</a></div>
+    <div class="d-flex flex-wrap gap-2"><a class="btn btn-outline-secondary" asp-action="ExportCsv">Xuất CSV</a>
+        <a class="btn btn-primary" asp-action="Create"><span class="portal-icon icon-user"></span>Đăng ký sinh viên mới</a></div>
 </div>
 <div class="card flush-table">
-    @if (Model.Students.Total == 0) { <p class="panel muted">No matching students found.</p> }
+    @if (Model.Students.Total == 0) { <p class="panel muted">Không tìm thấy hồ sơ sinh viên.</p> }
     else
     {
         <div class="table-responsive"><table class="table reference-table">
-            <thead><tr><th>Student ID</th><th>Full name</th><th>Email &amp; phone</th><th>Program</th><th>Status</th><th class="align-right">Actions</th></tr></thead>
+            <thead><tr><th>Mã SV</th><th>Họ và Tên</th><th>Email &amp; SĐT</th><th>Chuyên ngành</th><th>Trạng thái</th><th class="align-right">Quản lý</th></tr></thead>
             <tbody>
             @foreach (var student in Model.Students.Rows)
             {
@@ -36,11 +36,11 @@
                     <td><span class="pill" data-state="@status">@PortalText.Status(status)</span></td>
                     <td><div class="row-actions">
                         @if (student.Lifecycle != StudentLifecycle.Active) {
-                            <form asp-controller="StudentStatus" asp-action="Restore" asp-route-id="@student.Code" method="post"><button class="btn btn-teal btn-sm">Reactivate</button></form>
+                            <form asp-controller="StudentStatus" asp-action="Restore" asp-route-id="@student.Code" method="post"><button class="btn btn-teal btn-sm">Học lại</button></form>
                         }
-                        <form asp-controller="StudentStatus" asp-action="Leave" asp-route-id="@student.Code" method="post"><button class="btn btn-amber btn-sm">1. On Leave</button></form>
-                        <form asp-controller="StudentStatus" asp-action="Withdraw" asp-route-id="@student.Code" method="post"><button class="btn btn-soft btn-sm">2. Withdraw</button></form>
-                        <a class="btn btn-outline-danger btn-sm" asp-controller="StudentStatus" asp-action="Delete" asp-route-id="@student.Code">3. Remove</a>
+                        <form asp-controller="StudentStatus" asp-action="Leave" asp-route-id="@student.Code" method="post"><button class="btn btn-amber btn-sm">1. Bảo lưu</button></form>
+                        <form asp-controller="StudentStatus" asp-action="Withdraw" asp-route-id="@student.Code" method="post"><button class="btn btn-soft btn-sm">2. Nghỉ học</button></form>
+                        <a class="btn btn-outline-danger btn-sm" asp-controller="StudentStatus" asp-action="Delete" asp-route-id="@student.Code">3. Xóa</a>
                     </div></td>
                 </tr>
             }

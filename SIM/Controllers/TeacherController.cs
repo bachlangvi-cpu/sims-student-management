@@ -35,9 +35,9 @@ public sealed class TeacherController(ClassGrades grades, AcademicClock clock) :
         if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var teacherId)) return Forbid();
         var error = ModelState.IsValid
             ? grades.SaveReport(sectionId, teacherId, studentCode, attendance, midterm, overallMark, published)
-            : "Enter a valid grade or attendance percentage.";
+            : "Điểm hoặc chuyên cần không hợp lệ.";
         TempData[error is null ? "Success" : "Error"] = error ??
-            (published ? "Grades finalized and published." : "Draft grades saved.");
+            (published ? "Đã chốt và công bố điểm." : "Đã lưu điểm nháp.");
         return RedirectToAction(nameof(Grades), new { id = classId });
     }
 
@@ -47,8 +47,8 @@ public sealed class TeacherController(ClassGrades grades, AcademicClock clock) :
         if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var teacherId)) return Forbid();
         var error = ModelState.IsValid
             ? grades.RecordAttendance(sectionId, teacherId, studentCode, date, slot, present)
-            : "Enter a valid attendance date and time slot.";
-        TempData[error is null ? "Success" : "Error"] = error ?? "Attendance saved.";
+            : "Ngày hoặc ca điểm danh không hợp lệ.";
+        TempData[error is null ? "Success" : "Error"] = error ?? "Đã lưu điểm danh.";
         return RedirectToAction(nameof(Grades), new { id = classId });
     }
 }

@@ -1,13 +1,13 @@
 @model SectionSummary
 @{
     Layout = "_LayoutSIM";
-    ViewData["Title"] = "Delete Class";
+    ViewData["Title"] = "Xóa lớp học";
 }
 <section class="card panel">
-    <h2>Delete @Model.Code – @Model.CourseName?</h2>
-    <p>This removes the class from the active list. Classes with students or enrollment requests are archived with their history in SQL Server.</p>
+    <h2>Xóa lớp @Model.Code – @Model.CourseName?</h2>
+    <p>Lớp sẽ rời danh sách đang quản lý. Nếu lớp đã có sinh viên hoặc yêu cầu đăng ký, hệ thống lưu trữ lớp và giữ lịch sử trong SQL Server.</p>
     <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex flex-wrap gap-2">
-        <button type="submit" class="btn btn-danger" name="confirmed" value="true">Confirm Class Deletion</button>
-        <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+        <button type="submit" class="btn btn-danger" name="confirmed" value="true">Xác nhận xóa lớp</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Hủy</a>
     </form>
 </section>

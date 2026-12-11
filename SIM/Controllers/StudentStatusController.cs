@@ -17,19 +17,24 @@ public sealed class StudentStatusController(AccountAdministration accounts, Acad
     [HttpPost]
     public IActionResult Restore(string id) => Change(id, StudentLifecycle.Active);
 
-    public IActionResult Delete(string id) => academic.FindStudent(id)?.Student is { } student
+    [HttpGet]
+    public IActionResult Delete(string id) => academic.FindStudentForRemoval(id) is { } student
         ? View(student) : NotFound();
 
     [HttpPost]
-    public IActionResult Delete(string id, bool confirmed) => confirmed
-        ? Change(id, StudentLifecycle.Deleted) : BadRequest();
+    public IActionResult Delete(string id, bool confirmed)
+    {
+        if (!confirmed) return BadRequest();
+
+        var error = accounts.DeleteStudent(id);
+        TempData[error is null ? "Success" : "Error"] = error ?? "Đã xóa vĩnh viễn sinh viên và dữ liệu liên quan.";
+        return RedirectToAction("Index", "Student");
+    }
 
     private IActionResult Change(string id, string state)
     {
         var error = accounts.ChangeStudentState(id, state);
-        TempData[error is null ? "Success" : "Error"] = error ??
-            (state == StudentLifecycle.Deleted ? "Student removed from the directory." : $"Student status changed to {PortalText.Status(state)}.");
-        return state == StudentLifecycle.Deleted && error is null
-            ? RedirectToAction("Index", "Student") : RedirectToAction("Details", "Student", new { id });
+        TempData[error is null ? "Success" : "Error"] = error ?? $"Đã cập nhật tình trạng sinh viên thành {PortalText.Status(state)}.";
+        return RedirectToAction("Details", "Student", new { id });
     }
 }

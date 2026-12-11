@@ -7,14 +7,14 @@
     var previous = new Dictionary<string, string>(routes, StringComparer.OrdinalIgnoreCase) { ["page"] = (Model.Number - 1).ToString() };
     var next = new Dictionary<string, string>(routes, StringComparer.OrdinalIgnoreCase) { ["page"] = (Model.Number + 1).ToString() };
 }
-<nav class="d-flex flex-wrap align-items-center gap-2" aria-label="Pagination">
+<nav class="d-flex flex-wrap align-items-center gap-2" aria-label="Phân trang">
     @if (Model.Number > 1)
     {
-        <a class="btn btn-outline-secondary btn-sm" asp-controller="@controller" asp-action="@action" asp-all-route-data="previous">Previous Page</a>
+        <a class="btn btn-outline-secondary btn-sm" asp-controller="@controller" asp-action="@action" asp-all-route-data="previous">Trang trước</a>
     }
-    <span class="text-body-secondary">Page @Model.Number of @Model.TotalPages · @Model.Total results</span>
+    <span class="text-body-secondary">Trang @Model.Number / @Model.TotalPages · @Model.Total kết quả</span>
     @if (Model.Number < Model.TotalPages)
     {
-        <a class="btn btn-outline-secondary btn-sm" asp-controller="@controller" asp-action="@action" asp-all-route-data="next">Next Page</a>
+        <a class="btn btn-outline-secondary btn-sm" asp-controller="@controller" asp-action="@action" asp-all-route-data="next">Trang sau</a>
     }
 </nav>

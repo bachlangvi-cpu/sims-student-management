@@ -1,12 +1,12 @@
 @model StudentContactForm
 @{
     Layout = "_LayoutSIM";
-    ViewData["Title"] = "Edit Contact Details";
+    ViewData["Title"] = "Sửa thông tin liên hệ";
     ViewData["Page"] = "Students";
-    ViewData["Breadcrumb"] = "My profile";
+    ViewData["Breadcrumb"] = "Hồ sơ cá nhân";
 }
 <div class="card mb-4">
-    <div class="card-header"><h1 class="h4 mb-0">Edit Contact Details</h1></div>
+    <div class="card-header"><h1 class="h4 mb-0">Sửa thông tin liên hệ</h1></div>
     <div class="card-body">
         <form asp-action="Contact" method="post" class="row g-3">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
@@ -26,8 +26,8 @@
                 <span asp-validation-for="Address" class="text-danger"></span>
             </div>
             <div class="col-12 d-flex gap-2">
-                <button class="btn btn-primary" type="submit">Save Contact Details</button>
-                <a class="btn btn-outline-secondary" asp-action="MyProfile">Back to My Profile</a>
+                <button class="btn btn-primary" type="submit">Lưu thông tin liên hệ</button>
+                <a class="btn btn-outline-secondary" asp-action="MyProfile">Về hồ sơ của tôi</a>
             </div>
         </form>
     </div>

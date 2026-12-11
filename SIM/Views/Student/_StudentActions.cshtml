@@ -1,25 +1,25 @@
 @model StudentProfile
 <div class="card mb-4">
-    <div class="card-header"><h2 class="mb-0">Change Student Status</h2></div>
+    <div class="card-header"><h2 class="mb-0">Thay đổi tình trạng sinh viên</h2></div>
     <div class="card-body d-flex flex-wrap gap-2">
         @if (Model.Lifecycle != StudentLifecycle.OnLeave)
         {
             <form asp-controller="StudentStatus" asp-action="Leave" asp-route-id="@Model.Code" method="post">
-                <button class="btn btn-outline-secondary" type="submit">Place on Leave</button>
+                <button class="btn btn-outline-secondary" type="submit">Bảo lưu</button>
             </form>
         }
         @if (Model.Lifecycle != StudentLifecycle.Withdrawn)
         {
             <form asp-controller="StudentStatus" asp-action="Withdraw" asp-route-id="@Model.Code" method="post">
-                <button class="btn btn-outline-secondary" type="submit">Mark as Withdrawn</button>
+                <button class="btn btn-outline-secondary" type="submit">Cho nghỉ học</button>
             </form>
         }
         @if (Model.Lifecycle != StudentLifecycle.Active)
         {
             <form asp-controller="StudentStatus" asp-action="Restore" asp-route-id="@Model.Code" method="post">
-                <button class="btn btn-primary" type="submit">Reactivate</button>
+                <button class="btn btn-primary" type="submit">Kích hoạt lại</button>
             </form>
         }
-        <a class="btn btn-outline-danger" asp-controller="StudentStatus" asp-action="Delete" asp-route-id="@Model.Code">Remove Student</a>
+        <a class="btn btn-outline-danger" asp-controller="StudentStatus" asp-action="Delete" asp-route-id="@Model.Code">Xóa sinh viên</a>
     </div>
 </div>

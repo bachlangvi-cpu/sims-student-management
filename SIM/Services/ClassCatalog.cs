@@ -46,13 +46,13 @@ public sealed class ClassCatalog(SimsDbContext db, ClassRepository classes, Clas
         if (section is null || course is null) return null;
         var students = RegisteredStudents().Select(s => new EnrollmentStudentOption(s.Code, s.FullName)).ToList();
         var reason = enrollment.SectionUnavailable(section, course);
-        return new(students, reason ?? (students.Count == 0 ? "There are no student accounts available to add to this class." : null));
+        return new(students, reason ?? (students.Count == 0 ? "Chưa có tài khoản sinh viên để gán vào lớp." : null));
     }
 
     private IQueryable<StudentProfile> RegisteredStudents() =>
         from student in db.Students.AsNoTracking()
         join account in db.Users on student.UserId equals account.Id
-        where account.Role.Trim().ToUpper() == "STUDENT"
+        where account.Role.Trim().ToUpper() == "STUDENT" && student.Lifecycle != StudentLifecycle.Deleted
         orderby student.FullName, student.Code
         select student;
 
@@ -72,19 +72,19 @@ public sealed class ClassCatalog(SimsDbContext db, ClassRepository classes, Clas
         sectionId = 0;
         var code = form.Code.Trim().ToUpperInvariant();
         if (form.StartsOn is not { } start || form.EndsOn is not { } end || end < start)
-            return "The end date must be on or after the start date.";
+            return "Ngày kết thúc phải bằng hoặc sau ngày bắt đầu.";
 
         using var transaction = TrainingTransactions.BeginWrite(db);
         var section = id is int existingId ? db.ClassSections.Find(existingId) : null;
-        if (id.HasValue && (section is null || section.ArchivedAt is not null)) return "Active class not found.";
-        if (db.ClassSections.Any(s => s.Code == code && s.Id != id)) return "This class code is already in use.";
+        if (id.HasValue && (section is null || section.ArchivedAt is not null)) return "Không tìm thấy lớp đang quản lý.";
+        if (db.ClassSections.Any(s => s.Code == code && s.Id != id)) return "Mã lớp đã được sử dụng.";
         var course = db.Courses.Find(form.CourseCode);
-        if (course is null || (!course.IsOpen && form.IsOpen)) return "Select an open course before opening this class.";
+        if (course is null || (!course.IsOpen && form.IsOpen)) return "Hãy chọn một môn học đang mở trước khi mở lớp.";
 
         var teacherIds = form.TeacherIds.Distinct().ToArray();
         if (teacherIds.Length == 0 || db.Users.Count(u => teacherIds.Contains(u.Id) && u.Status == 1 &&
             (u.Role.ToUpper() == "TEACHER" || u.Role.ToUpper() == "FACULTY")) != teacherIds.Length)
-            return "Select an active instructor account.";
+            return "Hãy chọn tài khoản giảng viên đang hoạt động.";
 
         if (section is null)
         {
@@ -95,7 +95,7 @@ public sealed class ClassCatalog(SimsDbContext db, ClassRepository classes, Clas
         {
             if (section.CourseCode != course.Code && (db.ClassEnrollments.Any(e => e.SectionId == section.Id) ||
                 db.ClassRequests.Any(r => r.SectionId == section.Id)))
-                return "The course cannot be changed once the class has students or enrollment requests.";
+                return "Không thể đổi môn của lớp đã có sinh viên hoặc yêu cầu đăng ký.";
 
             var meetings = db.ClassMeetings.Where(m => m.SectionId == section.Id).ToList();
             if ((start != section.StartsOn || end != section.EndsOn) &&
@@ -110,8 +110,8 @@ public sealed class ClassCatalog(SimsDbContext db, ClassRepository classes, Clas
         section.CourseCode = course.Code;
         section.StartsOn = start;
         section.EndsOn = end;
-        if (form.Capacity is int max && section.Id > 0 && db.ClassEnrollments.Count(e => e.SectionId == section.Id) > max)
-            return "Capacity cannot be lower than the number of enrolled students.";
+        if (form.Capacity is int max && section.Id > 0 && classes.RosterEnrollments.Count(e => e.SectionId == section.Id) > max)
+            return "Sĩ số tối đa không thể thấp hơn số sinh viên đã vào lớp.";
         section.IsOpen = form.IsOpen;
         section.Credits = form.Credits;
         section.Capacity = form.Capacity;
@@ -131,11 +131,11 @@ public sealed class ClassCatalog(SimsDbContext db, ClassRepository classes, Clas
     {
         using var transaction = TrainingTransactions.BeginWrite(db);
         var section = db.ClassSections.Find(id);
-        if (section is null || section.ArchivedAt is not null) return "Active class not found.";
+        if (section is null || section.ArchivedAt is not null) return "Không tìm thấy lớp đang quản lý.";
         var room = form.Room.Trim();
-        if (string.IsNullOrWhiteSpace(room)) return "Enter a room.";
+        if (string.IsNullOrWhiteSpace(room)) return "Nhập phòng học.";
         if (db.ClassMeetings.Any(m => m.SectionId == id && m.Day == form.Day && m.Slot == form.Slot))
-            return "This class already has a session in that time slot.";
+            return "Lớp đã có buổi học trong ca này.";
         var teachers = db.ClassTeachers.Where(t => t.SectionId == id).Select(t => t.TeacherId).ToArray();
         var conflict = FindConflict(id, form.Day, form.Slot, room, section.StartsOn, section.EndsOn, teachers);
         if (conflict is not null) return conflict;
@@ -152,14 +152,14 @@ public sealed class ClassCatalog(SimsDbContext db, ClassRepository classes, Clas
     {
         using var transaction = TrainingTransactions.BeginWrite(db);
         var section = db.ClassSections.Find(id);
-        if (section is null || section.ArchivedAt is not null) return "Active class not found.";
+        if (section is null || section.ArchivedAt is not null) return "Không tìm thấy lớp đang quản lý.";
         var meeting = db.ClassMeetings.Find(id, day, slot);
-        if (meeting is null) return "Class session not found.";
+        if (meeting is null) return "Không tìm thấy buổi học.";
         var remaining = db.ClassMeetings.Where(m => m.SectionId == id && (m.Day != day || m.Slot != slot))
             .Select(m => m.Day).ToList();
         if (db.ClassEnrollments.Any(e => e.SectionId == id && e.PublishedAt == null && e.StudyFrom != null) &&
             ClassEnrollmentPolicy.FirstMeeting(section.StartsOn, section.EndsOn, remaining) is null)
-            return "Students are retaking this class. Keep at least one session on the schedule.";
+            return "Lớp đang có sinh viên học lại và cần ít nhất một buổi học.";
 
         db.ClassMeetings.Remove(meeting);
         db.SaveChanges();
@@ -172,7 +172,7 @@ public sealed class ClassCatalog(SimsDbContext db, ClassRepository classes, Clas
         archived = false;
         using var transaction = TrainingTransactions.BeginWrite(db);
         var section = db.ClassSections.Find(id);
-        if (section is null || section.ArchivedAt is not null) return "Active class not found.";
+        if (section is null || section.ArchivedAt is not null) return "Không tìm thấy lớp đang quản lý.";
         var requests = db.ClassRequests.Where(r => r.SectionId == id).ToList();
         archived = requests.Count > 0 || db.ClassEnrollments.Any(e => e.SectionId == id);
         if (archived)
@@ -183,7 +183,7 @@ public sealed class ClassCatalog(SimsDbContext db, ClassRepository classes, Clas
             {
                 request.Status = RequestStatus.Rejected;
                 request.DecidedAt = clock.Now;
-                request.Reason = "This class was archived and is closed to enrollment.";
+                request.Reason = "Lớp đã được lưu trữ và dừng tuyển sinh.";
             }
         }
         else db.ClassSections.Remove(section);
@@ -197,9 +197,9 @@ public sealed class ClassCatalog(SimsDbContext db, ClassRepository classes, Clas
         using var transaction = TrainingTransactions.BeginWrite(db);
         var student = db.Students.Find(studentCode);
         var section = db.ClassSections.Find(id);
-        if (student is null || section is null) return "Class or student not found.";
+        if (student is null || section is null) return "Không tìm thấy lớp học hoặc sinh viên.";
         if (!db.Users.Any(u => u.Id == student.UserId && u.Role.Trim().ToUpper() == "STUDENT" && u.Status == 1))
-            return "Select a student with an active account.";
+            return "Hãy chọn sinh viên có tài khoản đang hoạt động.";
         var retakeFrom = enrollment.RetakeFrom(student.Code, section.CourseCode);
         if (enrollment.CanJoin(student, section, adminAssignment: true, retakeFrom: retakeFrom) is { } error) return error;
         db.ClassEnrollments.Add(new ClassEnrollment { SectionId = id, StudentCode = student.Code, StudyFrom = retakeFrom });
@@ -223,7 +223,7 @@ public sealed class ClassCatalog(SimsDbContext db, ClassRepository classes, Clas
         if (studyFrom is not DateOnly earliest) return null;
         var first = ClassEnrollmentPolicy.FirstMeeting(startsOn, endsOn, days);
         return first is null || first < earliest
-            ? $"This class has retake students. The first session must be on or after {earliest:dd/MM/yyyy}." : null;
+            ? $"Lớp có sinh viên học lại. Buổi học đầu tiên phải từ {earliest:dd/MM/yyyy} trở đi." : null;
     }
 
     private IQueryable<ClassSection> Sections(int? teacher) =>
@@ -236,8 +236,8 @@ public sealed class ClassCatalog(SimsDbContext db, ClassRepository classes, Clas
                        where section.Id != id && section.ArchivedAt == null && meeting.Day == day && meeting.Slot == slot &&
                            section.StartsOn <= end && section.EndsOn >= start
                        select meeting;
-        if (overlaps.Any(m => m.Room == room)) return "This room is already booked for that time slot.";
+        if (overlaps.Any(m => m.Room == room)) return "Phòng này đã có lớp học trong ca đó.";
         return overlaps.Any(m => db.ClassTeachers.Any(t => t.SectionId == m.SectionId && teachers.Contains(t.TeacherId)))
-            ? "One of the selected instructors is already teaching another class in that time slot." : null;
+            ? "Một giảng viên được chọn đã có lớp khác trong ca này." : null;
     }
 }

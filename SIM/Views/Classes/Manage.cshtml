@@ -2,19 +2,19 @@
 @inject PortalQueries Portal
 @{
     Layout = "_LayoutSIM";
-    ViewData["Title"] = "Classes & Enrollment";
-    ViewData["Subtitle"] = "Create classes, assign instructors, and review student enrollment requests";
+    ViewData["Title"] = "Quản lý Khóa học & Duyệt lớp";
+    ViewData["Subtitle"] = "Thêm lớp học mới, gán giảng viên và phê duyệt yêu cầu đăng ký từ sinh viên";
     var archived = ViewData["Archived"] is true;
 }
 <div class="card toolbar mb-4">
-    <p>@(archived ? "View archived classes and their records." : "Create class sections, assign instructors, and review student enrollment requests.")</p>
+    <p>@(archived ? "Lớp đã lưu trữ và lịch sử của lớp." : "Tổ chức lớp học phần mới, phân công giảng viên và xét duyệt yêu cầu đăng ký từ sinh viên.")</p>
     <div class="d-flex flex-wrap gap-2">
-        <a class="btn btn-outline-secondary" asp-action="Index" asp-route-archived="@(!archived)">@(archived ? "Active Classes" : "Archived Classes")</a>
+        <a class="btn btn-outline-secondary" asp-action="Index" asp-route-archived="@(!archived)">@(archived ? "Lớp đang quản lý" : "Lớp lưu trữ")</a>
         @if (!archived)
         {
             <details class="quick-actions">
-                <summary class="btn btn-violet">+ Add Class or Course</summary>
-                <div><a asp-action="Create">Create Class</a><a asp-controller="Courses" asp-action="Create">Create Course</a><a asp-controller="Courses" asp-action="Index">Courses</a></div>
+                <summary class="btn btn-violet">+ Thêm Lớp Học / Môn Mới</summary>
+                <div><a asp-action="Create">Thêm lớp học</a><a asp-controller="Courses" asp-action="Create">Thêm môn học</a><a asp-controller="Courses" asp-action="Index">Danh sách môn học</a></div>
             </details>
         }
     </div>
@@ -23,10 +23,10 @@
 {
 <section class="card panel request-panel mb-4" id="requests">
     <div class="panel-heading">
-        <h2>Student Enrollment Requests <span class="pill amber">@Model.PendingCount pending</span></h2>
-        <a asp-controller="ClassRequests" asp-action="Index" asp-route-history="true">Request History</a>
+        <h2>Yêu cầu đăng ký lớp học từ Sinh viên <span class="pill amber">@Model.PendingCount chờ duyệt</span></h2>
+        <a asp-controller="ClassRequests" asp-action="Index" asp-route-history="true">Lịch sử yêu cầu</a>
     </div>
-    <p class="muted">Students are notified when an administrator approves or rejects a request.</p>
+    <p class="muted">Khi quản trị viên duyệt hoặc từ chối, sinh viên sẽ nhận được thông báo.</p>
     @{
         ViewData["Directory"] = true;
     }
@@ -37,26 +37,26 @@
     @foreach (var card in Model.Classes)
     {
         <article class="card class-card">
-            <div class="card-meta"><a class="pill" asp-action="Details" asp-route-id="@card.Section.Id">@card.Section.Code</a><span>@(card.Credits > 0 ? $"{card.Credits} credits" : "No credits set")</span></div>
+            <div class="card-meta"><a class="pill" asp-action="Details" asp-route-id="@card.Section.Id">@card.Section.Code</a><span>@(card.Credits > 0 ? $"{card.Credits} tín chỉ" : "Chưa đặt tín chỉ")</span></div>
             <h2>@card.Section.CourseName</h2>
-            <p><span>Instructors:</span> <strong>@card.Teachers</strong></p>
-            <p><span>Schedule:</span> @Portal.ScheduleLabel(card)</p>
-            <p><span>Rooms:</span> @string.Join(", ", card.Meetings.Select(m => m.Room).Distinct())</p>
+            <p><span>Giảng viên:</span> <strong>@card.Teachers</strong></p>
+            <p><span>Lịch học:</span> @Portal.ScheduleLabel(card)</p>
+            <p><span>Phòng học:</span> @string.Join(", ", card.Meetings.Select(m => m.Room).Distinct())</p>
             <footer>
-                <strong>Enrollment: @card.Section.RosterSize@(card.Capacity.HasValue ? "/" + card.Capacity : "")</strong>
+                <strong>Sĩ số: @card.Section.RosterSize@(card.Capacity.HasValue ? "/" + card.Capacity : "")</strong>
                 @if (!archived)
                 {
                     <div class="d-flex flex-wrap gap-2">
                         <button class="enrollment-link" type="button" data-open-enrollment data-section-id="@card.Section.Id"
-                                data-section-name="@card.Section.Code – @card.Section.CourseName" aria-haspopup="dialog">+ Assign Student</button>
-                        <a class="danger-text" asp-action="Delete" asp-route-id="@card.Section.Id">Delete Class</a>
+                                data-section-name="@card.Section.Code – @card.Section.CourseName" aria-haspopup="dialog">+ Gán sinh viên</button>
+                        <a class="danger-text" asp-action="Delete" asp-route-id="@card.Section.Id">Xóa lớp</a>
                     </div>
                 }
             </footer>
         </article>
     }
 </div>
-@if (Model.Classes.Count == 0) { <div class="card panel"><p class="muted">@(archived ? "There are no archived classes." : "There are no classes.")</p></div> }
+@if (Model.Classes.Count == 0) { <div class="card panel"><p class="muted">@(archived ? "Chưa có lớp lưu trữ." : "Chưa có lớp học phần.")</p></div> }
 
 @if (!archived)
 {

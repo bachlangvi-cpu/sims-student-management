@@ -12,39 +12,39 @@
     var items = Model.Items.ToLookup(item => (item.Date, item.Slot));
     var slots = Math.Max(4, Model.Items.Count == 0 ? 0 : Model.Items.Max(x => x.Slot));
     string[] hours = ["07:15 - 09:15", "09:25 - 11:25", "12:00 - 14:00", "14:10 - 16:10"];
-    ViewData["Title"] = teacher ? "Teaching Timetable" : "Weekly Timetable";
-    ViewData["Subtitle"] = teacher ? "Weekly teaching schedule, time slots, and assigned rooms" : "Weekly class schedule, rooms, and attendance";
+    ViewData["Title"] = teacher ? "Thời khóa biểu giảng dạy" : "Thời khóa biểu tuần";
+    ViewData["Subtitle"] = teacher ? "Lịch giảng dạy theo tuần, ca học và phòng được phân công" : "Lịch học chi tiết theo tuần, phòng học và trạng thái điểm danh";
 }
 <section class="card panel schedule-card @(teacher ? "schedule-teacher" : "schedule-student")">
     <header class="schedule-top">
         <div>
-            <h2>@(teacher ? $"Teaching timetable for {identity}" : $"Timetable for {identity}{(studentCode is null ? "" : $" ({studentCode})")}")</h2>
-            <p>@(teacher ? "This timetable shows the sessions assigned to you for the selected week." :
-                "Approved classes appear here automatically.")</p>
+            <h2>@(teacher ? $"Lịch giảng dạy — {identity}" : $"Lịch học của {identity}{(studentCode is null ? "" : $" ({studentCode})")}")</h2>
+            <p>@(teacher ? "Hiển thị các ca giảng dạy được Phòng Đào tạo phân công trong tuần." :
+                "Lịch học chính khóa theo tuần. Các lớp đã được duyệt sẽ tự động hiển thị tại đây.")</p>
         </div>
         <div class="week-controls">
-            <nav class="week-selector" aria-label="Navigate between weeks">
+            <nav class="week-selector" aria-label="Chuyển tuần">
                 @if (monday.AddDays(-7).Year >= 1902)
                 {
-                    <a class="btn btn-outline-secondary btn-sm" asp-action="Schedule" asp-route-week="@monday.AddDays(-7).ToString("yyyy-MM-dd")">‹ Previous Week</a>
+                    <a class="btn btn-outline-secondary btn-sm" asp-action="Schedule" asp-route-week="@monday.AddDays(-7).ToString("yyyy-MM-dd")">‹ Tuần trước</a>
                 }
-                <a class="btn btn-soft btn-sm" asp-action="Schedule" asp-route-week="">This Week</a>
+                <a class="btn btn-soft btn-sm" asp-action="Schedule" asp-route-week="">Tuần này</a>
                 @if (monday.AddDays(7).Year <= 9998)
                 {
-                    <a class="btn btn-outline-secondary btn-sm" asp-action="Schedule" asp-route-week="@monday.AddDays(7).ToString("yyyy-MM-dd")">Next Week ›</a>
+                    <a class="btn btn-outline-secondary btn-sm" asp-action="Schedule" asp-route-week="@monday.AddDays(7).ToString("yyyy-MM-dd")">Tuần sau ›</a>
                 }
             </nav>
             <form method="get" asp-action="Schedule" class="week-selector">
-                <label class="form-label" for="week">Select a date</label>
+                <label class="form-label" for="week">Chọn ngày</label>
                 <input type="date" id="week" name="week" class="form-control" value="@Model.FocusDate.ToString("yyyy-MM-dd")"
                        min="1902-01-01" max="9998-12-31" required />
-                <button class="btn btn-soft btn-sm" type="submit">Go</button>
+                <button class="btn btn-soft btn-sm" type="submit">Xem</button>
             </form>
         </div>
     </header>
     <p class="week-range"><strong>@monday.ToString("dd/MM/yyyy") – @sunday.ToString("dd/MM/yyyy")</strong></p>
     <div class="table-responsive"><table class="table week-grid">
-        <thead><tr><th scope="col">@(teacher ? "Time slot / Day" : "Time slot / Date")</th>
+        <thead><tr><th scope="col">@(teacher ? "Ca dạy / Thứ" : "Ca học / Ngày")</th>
             @for (var day = 0; day < 7; day++)
             {
                 var date = monday.AddDays(day);
@@ -54,7 +54,7 @@
         <tbody>
         @for (var slot = 1; slot <= slots; slot++)
         {
-            <tr><th scope="row">Slot @slot @if (slot <= hours.Length) { <small>(@hours[slot - 1])</small> }</th>
+            <tr><th scope="row">Ca @slot @if (slot <= hours.Length) { <small>(@hours[slot - 1])</small> }</th>
             @for (var day = 0; day < 7; day++)
             {
                 var cell = items[(monday.AddDays(day), slot)];
@@ -65,8 +65,8 @@
                         <div class="week-item">
                             @if (teacher) { <a asp-controller="Teacher" asp-action="Grades" asp-route-id="@item.SectionId"><strong>@item.SectionCode</strong></a> }
                             else { <strong>@item.SectionCode</strong> }
-                            <span>@item.CourseName</span><small>Room: <b>@item.Room</b></small>
-                            @if (teacher) { <span class="pill teal">Enrollment: @item.RosterSize students</span> }
+                            <span>@item.CourseName</span><small>Phòng: <b>@item.Room</b></small>
+                            @if (teacher) { <span class="pill teal">Sĩ số: @item.RosterSize SV</span> }
                             else if (!string.IsNullOrEmpty(item.Status))
                             { <span class="pill" data-state="@item.Status">@PortalText.Status(item.Status)</span> }
                         </div>
@@ -77,5 +77,5 @@
         }
         </tbody>
     </table></div>
-    <span class="sr-only">Timetable from @monday.ToString("dd/MM/yyyy") to @sunday.ToString("dd/MM/yyyy")</span>
+    <span class="sr-only">Thời khóa biểu từ @monday.ToString("dd/MM/yyyy") đến @sunday.ToString("dd/MM/yyyy")</span>
 </section>

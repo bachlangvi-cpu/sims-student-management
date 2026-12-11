@@ -8,7 +8,7 @@ let candidateRequest;
 
 async function loadEnrollmentCandidates() {
     candidateRequest?.abort();
-    studentSelect.replaceChildren(new Option("Select a student", ""));
+    studentSelect.replaceChildren(new Option("Chọn sinh viên", ""));
     studentSelect.disabled = true;
     enrollmentSubmit.disabled = true;
 
@@ -16,7 +16,7 @@ async function loadEnrollmentCandidates() {
     candidateRequest = request;
     const url = new URL(enrollmentDialog.dataset.candidatesUrl, window.location.href);
     url.searchParams.set("id", classId.value);
-    enrollmentStatus.textContent = "Loading students…";
+    enrollmentStatus.textContent = "Đang tải danh sách sinh viên…";
 
     try {
         const response = await fetch(url, { signal: request.signal });
@@ -32,7 +32,7 @@ async function loadEnrollmentCandidates() {
         enrollmentStatus.textContent = message ?? "";
     } catch {
         if (!request.signal.aborted && enrollmentDialog.open) {
-            enrollmentStatus.textContent = "Could not load students. Reopen the dialog to try again.";
+            enrollmentStatus.textContent = "Không tải được danh sách sinh viên. Hãy mở lại hộp thoại để thử lại.";
         }
     }
 }

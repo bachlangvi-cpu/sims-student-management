@@ -32,7 +32,7 @@ public sealed class WeeklySchedules(SimsDbContext db, ClassRepository classes, A
                 a.MeetingDate >= monday && a.MeetingDate <= sunday)
                 .ToDictionary(a => (a.SectionId, a.MeetingDate, a.Slot), a => a.Present);
         var sectionIds = rows.Select(r => r.Section.Id).Distinct().ToArray();
-        var rosterSizes = teacher ? db.ClassEnrollments.Where(e => sectionIds.Contains(e.SectionId))
+        var rosterSizes = teacher ? classes.RosterEnrollments.Where(e => sectionIds.Contains(e.SectionId))
             .GroupBy(e => e.SectionId).Select(g => new { Id = g.Key, Total = g.Count() })
             .ToDictionary(g => g.Id, g => g.Total) : new Dictionary<int, int>();
         var items = new List<ScheduleItem>();

@@ -27,10 +27,10 @@ public sealed class AccountsController(AccountAdministration accounts) : Control
         }
         if (UserRoles.Normalize(form.Role) == UserRoles.Student)
         {
-            TempData["Success"] = "Student account and profile created.";
+            TempData["Success"] = "Đã tạo tài khoản và hồ sơ sinh viên.";
             return RedirectToAction("Index", "Student", new { search = form.Email.Trim() });
         }
-        TempData["Success"] = "Account created.";
+        TempData["Success"] = "Đã tạo tài khoản.";
         return BackToRole(form.Role);
     }
 
@@ -49,7 +49,7 @@ public sealed class AccountsController(AccountAdministration accounts) : Control
         if (!confirmed) return BadRequest();
         if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var adminId)) return Forbid();
         var error = accounts.Delete(id, adminId);
-        TempData[error is null ? "Success" : "Error"] = error ?? "Account deleted.";
+        TempData[error is null ? "Success" : "Error"] = error ?? "Đã xóa tài khoản.";
         return BackToRole(role);
     }
 
@@ -59,7 +59,7 @@ public sealed class AccountsController(AccountAdministration accounts) : Control
         if (!ModelState.IsValid) return BadRequest();
         if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var adminId)) return Forbid();
         var error = accounts.ChangeAccess(id, adminId, newRole, active);
-        TempData[error is null ? "Success" : "Error"] = error ?? "Account access updated.";
+        TempData[error is null ? "Success" : "Error"] = error ?? "Đã cập nhật quyền tài khoản.";
         return BackToRole(role);
     }
 

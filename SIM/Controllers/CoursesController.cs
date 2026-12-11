@@ -66,7 +66,7 @@ public sealed class CoursesController(AcademicService academics, AcademicQueries
             return ShowForm(form, edit);
         }
 
-        TempData["Success"] = edit ? "Course updated." : "Course created.";
+        TempData["Success"] = edit ? "Đã cập nhật môn học." : "Đã thêm môn học.";
         return RedirectToAction(nameof(Details), new { id = course.Code });
     }
 

@@ -2,27 +2,27 @@
 @using System.Globalization
 @{
     Layout = "_LayoutSIM";
-    ViewData["Title"] = Model.IsHistory ? "Grade History" : "Grades & Attendance";
-    ViewData["Subtitle"] = Model.IsHistory ? "Published grades for your assigned classes" :
-        "Record attendance, enter grades, and publish results";
+    ViewData["Title"] = Model.IsHistory ? "Lịch sử chốt điểm" : "Quản lý Điểm & Chuyên cần";
+    ViewData["Subtitle"] = Model.IsHistory ? "Kết quả đã công bố trong các lớp bạn phụ trách" :
+        "Chỉnh sửa điểm chuyên cần, giữa kỳ, tổng kết và chốt kết quả môn học";
     var classId = ViewData["ClassId"] as int?;
     var today = (DateOnly)ViewData["Today"]!;
 }
 <div class="d-flex flex-wrap gap-2 mb-4">
-    <a asp-action="Grades" asp-route-id="@classId" class="btn @(Model.IsHistory ? "btn-outline-secondary" : "btn-teal")">Grading in Progress</a>
-    <a asp-action="Grades" asp-route-id="@classId" asp-route-history="true" class="btn @(Model.IsHistory ? "btn-teal" : "btn-outline-secondary")">Grade History</a>
+    <a asp-action="Grades" asp-route-id="@classId" class="btn @(Model.IsHistory ? "btn-outline-secondary" : "btn-teal")">Đang chấm</a>
+    <a asp-action="Grades" asp-route-id="@classId" asp-route-history="true" class="btn @(Model.IsHistory ? "btn-teal" : "btn-outline-secondary")">Lịch sử chốt điểm</a>
 </div>
 @if (!Model.IsHistory)
 {
 <div class="alert alert-info mb-4">
-    Draft grades are visible to instructors. Select <strong>Finalize and Publish</strong> to release them to students.
-    An overall grade below 5.0 is marked <strong>Failed</strong>.
+    <strong>Lưu ý nghiệp vụ chấm điểm:</strong> Ở trạng thái <strong>Đang học</strong>, sinh viên chưa thấy điểm.
+    Khi chọn <strong>Đã hoàn thành (Chốt điểm)</strong>, hệ thống công bố kết quả. Điểm tổng kết dưới 5,0 được đánh dấu <strong>Trượt môn</strong>.
 </div>
 }
 @if (Model.SectionCode is string code)
 {
-    <div class="card toolbar mb-4"><h2>Gradebook for @code</h2>
-        <a asp-action="Grades" asp-route-id="" asp-route-history="@Model.IsHistory">View All Classes</a></div>
+    <div class="card toolbar mb-4"><h2>Bảng điểm lớp @code</h2>
+        <a asp-action="Grades" asp-route-id="" asp-route-history="@Model.IsHistory">Xem tất cả lớp</a></div>
 }
 @if (Model.IsHistory)
 {
@@ -31,11 +31,11 @@
 else
 {
 <section class="card flush-table">
-    @if (Model.Rows.Count == 0) { <p class="panel muted">There are no students awaiting grades in these classes.</p> }
+    @if (Model.Rows.Count == 0) { <p class="panel muted">Chưa có sinh viên cần chấm điểm trong các lớp này.</p> }
     else
     {
         <div class="table-responsive"><table class="table reference-table report-table">
-            <thead><tr><th>Class code</th><th>Student</th><th>Attendance</th><th>Midterm grade</th><th>Overall grade</th><th>Course status</th><th>Actions</th></tr></thead>
+            <thead><tr><th>Mã lớp</th><th>Sinh viên</th><th>Chuyên cần</th><th>Điểm giữa kỳ</th><th>Điểm tổng kết</th><th>Trạng thái học phần</th><th>Thao tác</th></tr></thead>
             <tbody>
             @for (var i = 0; i < Model.Rows.Count; i++)
             {
@@ -44,18 +44,18 @@ else
                 <tr>
                     <td><strong class="teal-text">@row.SectionCode</strong></td>
                     <td><strong>@row.Grade.FullName</strong><small class="detail-line">@row.Grade.StudentCode</small></td>
-                    <td><input form="@id" class="form-control grade-input" name="attendance" type="number" min="0" max="100" step="1" value="@row.Attendance" aria-label="Attendance percentage" placeholder="— %" /></td>
-                    <td><input form="@id" class="form-control grade-input" name="midterm" type="number" min="0" max="10" step="0.01" value="@row.Grade.Midterm?.ToString(CultureInfo.InvariantCulture)" aria-label="Midterm grade" placeholder="—" /></td>
-                    <td><input form="@id" class="form-control grade-input" name="overallMark" type="number" min="0" max="10" step="0.01" value="@row.OverallMark?.ToString(CultureInfo.InvariantCulture)" aria-label="Overall grade" placeholder="—" /></td>
+                    <td><input form="@id" class="form-control grade-input" name="attendance" type="number" min="0" max="100" step="1" value="@row.Attendance" aria-label="Chuyên cần theo phần trăm" placeholder="— %" /></td>
+                    <td><input form="@id" class="form-control grade-input" name="midterm" type="number" min="0" max="10" step="0.01" value="@row.Grade.Midterm?.ToString(CultureInfo.InvariantCulture)" aria-label="Điểm giữa kỳ" placeholder="—" /></td>
+                    <td><input form="@id" class="form-control grade-input" name="overallMark" type="number" min="0" max="10" step="0.01" value="@row.OverallMark?.ToString(CultureInfo.InvariantCulture)" aria-label="Điểm tổng kết" placeholder="—" /></td>
                     <td><select form="@id" name="published" class="form-select">
-                        <option value="false">In Progress (Grades Hidden)</option>
-                        <option value="true">Finalize and Publish</option>
+                        <option value="false">Đang học (Ẩn điểm)</option>
+                        <option value="true">Đã hoàn thành (Chốt điểm)</option>
                     </select></td>
                     <td><form asp-action="Save" method="post" id="@id">
                         <input type="hidden" name="sectionId" value="@row.SectionId" />
                         <input type="hidden" name="studentCode" value="@row.Grade.StudentCode" />
                         <input type="hidden" name="classId" value="@classId" />
-                        <button type="submit" class="btn btn-teal btn-sm">Save Grades</button>
+                        <button type="submit" class="btn btn-teal btn-sm">Lưu điểm</button>
                     </form></td>
                 </tr>
             }
@@ -66,26 +66,26 @@ else
 @if (Model.Rows.Count > 0)
 {
     <details class="card panel attendance-panel">
-        <summary>Attendance by Session</summary>
+        <summary>Điểm danh theo buổi học</summary>
         <form asp-action="Attendance" method="post" class="row align-items-end" id="attendance-form"
               data-slots-url="@Url.Action("AttendanceSlots")">
             <input type="hidden" name="classId" value="@classId" />
             <input type="hidden" name="sectionId" id="attendance-section" />
             <input type="hidden" name="studentCode" id="attendance-student" />
-            <div class="col-md-4"><label class="form-label" for="attendance-row">Class and student</label><select id="attendance-row" class="form-select" required>
-                <option value="">Select a student</option>
+            <div class="col-md-4"><label class="form-label" for="attendance-row">Lớp và sinh viên</label><select id="attendance-row" class="form-select" required>
+                <option value="">Chọn sinh viên</option>
                 @foreach (var row in Model.Rows)
                 { <option value="@row.SectionId|@row.Grade.StudentCode">@row.SectionCode · @row.Grade.FullName</option> }
             </select></div>
-            <div class="col-md-4"><label class="form-label" for="attendance-date">Class date</label>
+            <div class="col-md-4"><label class="form-label" for="attendance-date">Ngày học</label>
                 <input type="date" class="form-control" id="attendance-date" name="date" value="@today.ToString("yyyy-MM-dd")" max="@today.ToString("yyyy-MM-dd")" required /></div>
-            <div class="col-md-4"><label class="form-label" for="attendance-slot">Time slot</label>
+            <div class="col-md-4"><label class="form-label" for="attendance-slot">Ca học</label>
                 <select class="form-select" id="attendance-slot" name="slot" aria-describedby="attendance-status" required disabled>
-                    <option value="">Select a student and date</option>
+                    <option value="">Chọn lớp, sinh viên và ngày học</option>
                 </select></div>
             <p class="muted" id="attendance-status" role="status"></p>
-            <div class="d-flex flex-wrap gap-2"><button class="btn btn-teal" name="present" value="true" type="submit" disabled>Present</button>
-                <button class="btn btn-outline-danger" name="present" value="false" type="submit" disabled>Absent</button></div>
+            <div class="d-flex flex-wrap gap-2"><button class="btn btn-teal" name="present" value="true" type="submit" disabled>Có mặt</button>
+                <button class="btn btn-outline-danger" name="present" value="false" type="submit" disabled>Vắng mặt</button></div>
         </form>
     </details>
 }

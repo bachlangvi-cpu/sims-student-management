@@ -1,16 +1,16 @@
 @model StudentProfile
 @{
     Layout = "_LayoutSIM";
-    ViewData["Title"] = "Remove Student";
+    ViewData["Title"] = "Xóa sinh viên";
 }
-<div class="page-heading"><div><h1>Remove Student</h1></div></div>
+<div class="page-heading"><div><h1>Xóa sinh viên</h1></div></div>
 <div class="card card-body">
-    <p>Remove <strong>@Model.FullName (@Model.Code)</strong> from the directory and lock the linked account? Academic history will be retained.</p>
+    <p>Xóa vĩnh viễn sinh viên <strong>@Model.FullName (@Model.Code)</strong>? Hệ thống sẽ xóa tài khoản sinh viên liên kết, dữ liệu ghi danh, điểm, điểm danh và yêu cầu đăng ký lớp. Thao tác này không thể hoàn tác.</p>
     <form asp-action="Delete" asp-route-id="@Model.Code" method="post">
-        <label class="choice mb-3"><input type="checkbox" name="confirmed" value="true" required /> I confirm removal of this student.</label>
+        <label class="choice mb-3"><input type="checkbox" name="confirmed" value="true" required /> Tôi xác nhận xóa vĩnh viễn sinh viên này.</label>
         <div class="d-flex gap-2">
-            <button class="btn btn-danger" type="submit">Remove Student</button>
-            <a class="btn btn-outline-secondary" asp-controller="Student" asp-action="Details" asp-route-id="@Model.Code">Cancel</a>
+            <button class="btn btn-danger" type="submit">Xóa sinh viên</button>
+            <a class="btn btn-outline-secondary" asp-controller="Student" asp-action="Index">Hủy</a>
         </div>
     </form>
 </div>

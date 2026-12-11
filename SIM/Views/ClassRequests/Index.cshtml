@@ -1,15 +1,15 @@
 @model IReadOnlyList<RequestRow>
 @{
     Layout = "_LayoutSIM";
-    ViewData["Title"] = "Class Enrollment Requests";
-    ViewData["Subtitle"] = "Review enrollment requests and administrator decisions";
+    ViewData["Title"] = "Yêu cầu đăng ký lớp";
+    ViewData["Subtitle"] = "Theo dõi toàn bộ yêu cầu và quyết định của quản trị viên";
     var history = ViewData["History"] is true;
 }
 <div class="card panel">
-    <div class="panel-heading"><h2>Student Enrollment Requests</h2>
-        <nav class="d-flex flex-wrap gap-2" aria-label="Filter enrollment requests">
-            <a class="btn @(history ? "btn-outline-secondary" : "btn-primary")" asp-action="Index">Pending approval</a>
-            <a class="btn @(history ? "btn-primary" : "btn-outline-secondary")" asp-action="Index" asp-route-history="true">All Requests</a>
+    <div class="panel-heading"><h2>Yêu cầu đăng ký lớp học từ Sinh viên</h2>
+        <nav class="d-flex flex-wrap gap-2" aria-label="Bộ lọc yêu cầu">
+            <a class="btn @(history ? "btn-outline-secondary" : "btn-primary")" asp-action="Index">Chờ duyệt</a>
+            <a class="btn @(history ? "btn-primary" : "btn-outline-secondary")" asp-action="Index" asp-route-history="true">Tất cả yêu cầu</a>
         </nav></div>
     <partial name="_RequestTable" model="Model" />
 </div>

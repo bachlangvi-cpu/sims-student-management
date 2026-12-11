@@ -4,15 +4,15 @@ namespace SIM.Models.Academic;
 
 public sealed class StudentContactForm
 {
-    [Required(ErrorMessage = "Enter an email address."), EmailAddress(ErrorMessage = "Enter a valid email address."), StringLength(50, ErrorMessage = "{0} must be no more than {1} characters.")]
+    [Required(ErrorMessage = "Nhập địa chỉ email."), EmailAddress(ErrorMessage = "Nhập địa chỉ email hợp lệ."), StringLength(50, ErrorMessage = "{0} không được vượt quá {1} ký tự.")]
     public string Email { get; set; } = "";
 
-    [Display(Name = "Phone")]
-    [StringLength(20, ErrorMessage = "{0} must be no more than {1} characters.")]
+    [Display(Name = "Điện thoại")]
+    [StringLength(20, ErrorMessage = "{0} không được vượt quá {1} ký tự.")]
     public string? Phone { get; set; }
 
-    [Display(Name = "Address")]
-    [StringLength(50, ErrorMessage = "{0} must be no more than {1} characters.")]
+    [Display(Name = "Địa chỉ")]
+    [StringLength(50, ErrorMessage = "{0} không được vượt quá {1} ký tự.")]
     public string? Address { get; set; }
 
     public static StudentContactForm FromProfile(StudentProfile student) => new()

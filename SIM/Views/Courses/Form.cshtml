@@ -3,7 +3,7 @@
     Layout = "_LayoutSIM";
     var editing = ViewData["Editing"] is true;
     var action = editing ? "Edit" : "Create";
-    ViewData["Title"] = editing ? "Edit Course" : "Create Course";
+    ViewData["Title"] = editing ? "Sửa môn học" : "Thêm môn học";
     ViewData["Page"] = "Courses";
     ViewData["Breadcrumb"] = ViewData["Title"];
 }
@@ -34,8 +34,8 @@
                 </div>
             </div>
             <div class="col-12 d-flex gap-2">
-                <button class="btn btn-primary" type="submit">Save Course</button>
-                <a class="btn btn-outline-secondary" asp-action="Index">Back to List</a>
+                <button class="btn btn-primary" type="submit">Lưu môn học</button>
+                <a class="btn btn-outline-secondary" asp-action="Index">Về danh sách</a>
             </div>
         </form>
     </div>

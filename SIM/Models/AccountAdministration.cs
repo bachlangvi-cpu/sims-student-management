@@ -4,26 +4,26 @@ namespace SIM.Models;
 
 public sealed class AccountForm
 {
-    [Display(Name = "Username")]
-    [Required(ErrorMessage = "Enter a username."), StringLength(50, ErrorMessage = "{0} must be no more than {1} characters."), RegularExpression(@"[a-zA-Z0-9_.-]+", ErrorMessage = "Use letters, numbers, periods, hyphens, or underscores only.")]
+    [Display(Name = "Tên đăng nhập")]
+    [Required(ErrorMessage = "Nhập tên đăng nhập."), StringLength(50, ErrorMessage = "{0} không được vượt quá {1} ký tự."), RegularExpression(@"[a-zA-Z0-9_.-]+", ErrorMessage = "Chỉ dùng chữ cái, chữ số, dấu chấm, gạch ngang hoặc gạch dưới.")]
     public string Username { get; set; } = "";
-    [Required(ErrorMessage = "Enter an email address."), EmailAddress(ErrorMessage = "Enter a valid email address."), StringLength(50, ErrorMessage = "{0} must be no more than {1} characters.")]
+    [Required(ErrorMessage = "Nhập địa chỉ email."), EmailAddress(ErrorMessage = "Nhập địa chỉ email hợp lệ."), StringLength(50, ErrorMessage = "{0} không được vượt quá {1} ký tự.")]
     public string Email { get; set; } = "";
-    [Display(Name = "Full name"), StringLength(120, ErrorMessage = "Full name must be no more than 120 characters.")]
+    [Display(Name = "Họ và tên"), StringLength(120, ErrorMessage = "Họ và tên không quá 120 ký tự.")]
     public string? FullName { get; set; }
-    [Display(Name = "Phone number"), StringLength(20, ErrorMessage = "Phone number must be no more than 20 characters.")]
+    [Display(Name = "Số điện thoại"), StringLength(20, ErrorMessage = "Số điện thoại không quá 20 ký tự.")]
     public string? Phone { get; set; }
-    [Display(Name = "Address"), StringLength(50, ErrorMessage = "Address must be no more than 50 characters.")]
+    [Display(Name = "Địa chỉ"), StringLength(50, ErrorMessage = "Địa chỉ không quá 50 ký tự.")]
     public string? Address { get; set; }
-    [Display(Name = "Password")]
-    [Required(ErrorMessage = "Enter a password."), DataType(DataType.Password), StringLength(72, MinimumLength = 5, ErrorMessage = "{0} must be between {2} and {1} characters.")]
+    [Display(Name = "Mật khẩu")]
+    [Required(ErrorMessage = "Nhập mật khẩu."), DataType(DataType.Password), StringLength(72, MinimumLength = 5, ErrorMessage = "{0} phải có từ {2} đến {1} ký tự.")]
     public string Password { get; set; } = "";
-    [Display(Name = "Role")]
-    [Required(ErrorMessage = "Select a role.")]
+    [Display(Name = "Vai trò")]
+    [Required(ErrorMessage = "Chọn vai trò.")]
     public string Role { get; set; } = UserRoles.Student;
-    [Display(Name = "Student ID"), RegularExpression(@"[a-zA-Z0-9_-]{1,24}", ErrorMessage = "Student ID can contain up to 24 letters, numbers, hyphens, or underscores.")]
+    [Display(Name = "Mã sinh viên"), RegularExpression(@"[a-zA-Z0-9_-]{1,24}", ErrorMessage = "Mã sinh viên chỉ gồm chữ, số, gạch ngang hoặc gạch dưới (tối đa 24 ký tự).")]
     public string? StudentCode { get; set; }
-    [Display(Name = "Academic program"), StringLength(100, ErrorMessage = "Academic program must be no more than 100 characters.")]
+    [Display(Name = "Chương trình đào tạo"), StringLength(100, ErrorMessage = "Chương trình đào tạo không quá 100 ký tự.")]
     public string? Program { get; set; }
 }
 

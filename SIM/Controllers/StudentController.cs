@@ -89,7 +89,7 @@ public sealed class StudentController(AcademicQueries queries, IUserService user
             return View(form);
         }
 
-        TempData["Success"] = "Contact information updated.";
+        TempData["Success"] = "Đã cập nhật thông tin liên hệ.";
         return RedirectToAction(nameof(MyProfile));
     }
 
@@ -101,7 +101,7 @@ public sealed class StudentController(AcademicQueries queries, IUserService user
     {
         if (!edit && ModelState.IsValid && form.UserId is int userId &&
             !await users.IsActiveAccountAsync(userId, UserRoles.Student))
-            ModelState.AddModelError(nameof(form.UserId), "Select an active student account.");
+            ModelState.AddModelError(nameof(form.UserId), "Hãy chọn tài khoản sinh viên đang hoạt động.");
 
         if (!ModelState.IsValid)
             return await ShowFormAsync(form, edit);
@@ -114,7 +114,7 @@ public sealed class StudentController(AcademicQueries queries, IUserService user
             return await ShowFormAsync(form, edit);
         }
 
-        TempData["Success"] = edit ? "Profile updated." : "Student added.";
+        TempData["Success"] = edit ? "Đã cập nhật hồ sơ." : "Đã thêm sinh viên.";
         return RedirectToAction(nameof(Details), new { id = profile.Code });
     }
 

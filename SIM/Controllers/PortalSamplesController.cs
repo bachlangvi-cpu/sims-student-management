@@ -18,7 +18,7 @@ public sealed class PortalSamplesController(PortalSamples samples, IWebHostEnvir
         if (!environment.IsDevelopment()) return NotFound();
         if (!confirmed || !ModelState.IsValid)
         {
-            ModelState.AddModelError("", "Confirm that you want to create the sample data.");
+            ModelState.AddModelError("", "Xác nhận tạo bộ dữ liệu mẫu.");
             return View();
         }
         var error = samples.Create(password ?? "");
@@ -27,7 +27,7 @@ public sealed class PortalSamplesController(PortalSamples samples, IWebHostEnvir
             ModelState.AddModelError("", error);
             return View();
         }
-        TempData["Success"] = "Sample data added. Sign in as sims_mau_gv, sims_mau_sv, or sims_mau_sv2 with the password you chose.";
+        TempData["Success"] = "Đã nhập bộ dữ liệu mẫu. Dùng tài khoản sims_mau_gv, sims_mau_sv hoặc sims_mau_sv2 với mật khẩu vừa chọn.";
         return RedirectToAction("Index", "Dashboard");
     }
 }

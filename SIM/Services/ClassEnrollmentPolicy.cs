@@ -1,27 +1,29 @@
 using SIM.Interfaces;
 using SIM.Models.Academic;
+using SIM.Repositories.Sql;
 using SIM.SimsDB;
 
 namespace SIM.Services;
 
-public sealed class ClassEnrollmentPolicy(SimsDbContext db, IEnrollmentPolicy programPolicy, AcademicClock clock)
+public sealed class ClassEnrollmentPolicy(SimsDbContext db, ClassRepository classes, IEnrollmentPolicy programPolicy,
+    AcademicClock clock)
 {
     public string? CanJoin(StudentProfile student, ClassSection section, bool adminAssignment = false, DateOnly? retakeFrom = null)
     {
         if (student.Lifecycle != StudentLifecycle.Active || !student.IsActive)
-            return "Only active students can be assigned to a class.";
+            return "Chỉ sinh viên đang học mới được xếp vào lớp.";
 
         var course = db.Courses.Find(section.CourseCode);
-        if (course is null) return "Enrollment is closed for this class.";
+        if (course is null) return "Lớp đã đóng đăng ký.";
         if (SectionUnavailable(section, course) is { } reason) return reason;
         if (!adminAssignment && retakeFrom is null && !programPolicy.MatchesProgram(student, course))
-            return "The student and course must belong to the same academic program.";
+            return "Sinh viên và môn học phải thuộc cùng chương trình đào tạo.";
 
         if (db.ClassEnrollments.Any(e => e.StudentCode == student.Code && e.SectionId == section.Id))
-            return "This student is already enrolled in this class.";
+            return "Sinh viên đã được xếp vào lớp này.";
 
         if (OngoingEnrollments(section.CourseCode).Any(e => e.StudentCode == student.Code))
-            return "This student is taking this course in another class.";
+            return "Sinh viên đang học môn này ở một lớp khác.";
 
         return retakeFrom is DateOnly start
             ? RetakeScheduleError(section.Id, section.StartsOn, section.EndsOn, start) : null;
@@ -46,8 +48,8 @@ public sealed class ClassEnrollmentPolicy(SimsDbContext db, IEnrollmentPolicy pr
     {
         var weekdays = db.ClassMeetings.Where(m => m.SectionId == id).Select(m => m.Day).Distinct().ToList();
         var first = FirstMeeting(start, end, weekdays);
-        if (first is null) return "A retake class must have a schedule before students can enroll.";
-        return first < permittedFrom ? $"The first retake session must be on or after {permittedFrom:dd/MM/yyyy}." : null;
+        if (first is null) return "Lớp học lại cần có lịch học trước khi đăng ký.";
+        return first < permittedFrom ? $"Buổi học lại đầu tiên phải từ {permittedFrom:dd/MM/yyyy} trở đi." : null;
     }
 
     internal static DateOnly? FirstMeeting(DateOnly start, DateOnly end, IEnumerable<int> weekdays)
@@ -59,9 +61,9 @@ public sealed class ClassEnrollmentPolicy(SimsDbContext db, IEnrollmentPolicy pr
     internal string? SectionUnavailable(ClassSection section, Course course)
     {
         if (section.ArchivedAt is not null || !course.IsOpen || !section.IsOpen || section.EndsOn < clock.Today)
-            return "Enrollment is closed for this class.";
-        return section.Capacity is int capacity && db.ClassEnrollments.Count(e => e.SectionId == section.Id) >= capacity
-            ? "This class is full." : null;
+            return "Lớp đã đóng đăng ký.";
+        return section.Capacity is int capacity && classes.RosterEnrollments.Count(e => e.SectionId == section.Id) >= capacity
+            ? "Lớp đã đủ sĩ số." : null;
     }
 
     internal IQueryable<ClassEnrollment> OngoingEnrollments(string courseCode)

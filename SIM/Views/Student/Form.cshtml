@@ -3,7 +3,7 @@
     Layout = "_LayoutSIM";
     var editing = ViewData["Editing"] is true;
     var action = editing ? "Edit" : "Create";
-    ViewData["Title"] = editing ? "Edit Profile" : "Add Student";
+    ViewData["Title"] = editing ? "Sửa hồ sơ" : "Thêm sinh viên";
     ViewData["Page"] = "Students";
     ViewData["Breadcrumb"] = ViewData["Title"];
 }
@@ -40,16 +40,16 @@
             <div class="col-md-4">
                 <label asp-for="AcademicStatus" class="form-label"></label>
                 <select asp-for="AcademicStatus" class="form-select">
-                    <option value="Enrolled">Enrolled</option><option value="On leave">On leave</option><option value="Graduated">Graduated</option>
+                    <option value="Enrolled">Đang học</option><option value="On leave">Bảo lưu</option><option value="Graduated">Đã tốt nghiệp</option>
                 </select>
                 <span asp-validation-for="AcademicStatus" class="text-danger"></span>
             </div>
             <div class="col-md-8">
                 <label asp-for="UserId" class="form-label"></label>
                 <select asp-for="UserId" asp-items="Model.Accounts" class="form-select" aria-describedby="studentAccountHelp">
-                    <option value="">Select an existing account</option>
+                    <option value="">Chọn tài khoản có sẵn</option>
                 </select>
-                <div id="studentAccountHelp" class="form-text">Select an existing account or create a new one below.</div>
+                <div id="studentAccountHelp" class="form-text">Chọn một tài khoản có sẵn hoặc tạo tài khoản mới ở bên dưới.</div>
                 <span asp-validation-for="UserId" class="text-danger"></span>
             </div>
             <div class="col-md-8">
@@ -68,7 +68,7 @@
             </div>
             @if (!editing || Model.UserId is null)
             {
-                <div class="col-12"><h2 class="h6">Or create a new student account</h2></div>
+                <div class="col-12"><h2 class="h6">Hoặc tạo tài khoản sinh viên mới</h2></div>
                 <div class="col-md-6">
                     <label asp-for="NewUsername" class="form-label"></label>
                     <input asp-for="NewUsername" class="form-control" autocomplete="off" />
@@ -81,8 +81,8 @@
                 </div>
             }
             <div class="col-12 d-flex gap-2">
-                <button class="btn btn-primary" type="submit">Save Profile</button>
-                <a class="btn btn-outline-secondary" asp-action="Index">Back to List</a>
+                <button class="btn btn-primary" type="submit">Lưu hồ sơ</button>
+                <a class="btn btn-outline-secondary" asp-action="Index">Về danh sách</a>
             </div>
         </form>
     </div>

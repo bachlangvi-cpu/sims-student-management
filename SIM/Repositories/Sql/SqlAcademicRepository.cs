@@ -29,7 +29,7 @@ public sealed class SqlAcademicRepository(SimsDbContext db) : IAcademicRepositor
                 !string.Equals(program, c.Program, StringComparison.OrdinalIgnoreCase)).Select(c => c.Code).ToArray();
             if (changedPrograms.Length > 0 && db.ClassEnrollments.Any(e =>
                 db.ClassSections.Any(s => s.Id == e.SectionId && changedPrograms.Contains(s.CourseCode))))
-                return "The program cannot be changed because the course has class enrollment records.";
+                return "Không thể đổi chương trình vì môn học đã có hồ sơ đăng ký lớp.";
         }
 
         ApplyChanges(db.Students, current.Students, updated.Students, s => s.Code);
